@@ -196,7 +196,6 @@
       border: none;
     }
 
-    /* Lista de participantes */
     .roster-list {
       display: flex;
       flex-direction: column;
@@ -267,7 +266,6 @@
       color: var(--forest);
     }
 
-    /* Barras de votación */
     .vote-summary {
       display: flex;
       flex-direction: column;
@@ -303,7 +301,6 @@
       transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Botón primario único por sección */
     .primary-btn {
       display: inline-flex;
       align-items: center;
@@ -335,7 +332,6 @@
       width: 100%;
     }
 
-    /* Inputs y opciones Typeform */
     .pin-input {
       width: 100%;
       max-width: 240px;
@@ -423,7 +419,6 @@
       display: block;
     }
 
-    /* Formulario de deseos */
     .wish-form {
       display: grid;
       grid-template-columns: 1fr;
@@ -491,6 +486,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 1rem;
       margin-top: 1.5rem;
     }
@@ -506,35 +502,14 @@
       margin: 1rem 0;
     }
 
-    /* Tómbola animada */
-    .drum-stage {
-      text-align: center;
-      padding: 2rem 1rem;
+    .info-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      margin-top: 0.75rem;
     }
 
-    .drum-orb {
-      width: 96px;
-      height: 96px;
-      margin: 0 auto 1.5rem;
-      border-radius: 50%;
-      background: var(--forest);
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-display);
-      font-size: 2rem;
-      font-weight: 700;
-      animation: spinPulse 900ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-
-    @keyframes spinPulse {
-      0% { transform: scale(1) rotate(0deg); }
-      50% { transform: scale(1.08) rotate(180deg); }
-      100% { transform: scale(1) rotate(360deg); }
-    }
-
-    /* Sobre 3D con sello dorado */
     .envelope-wrap {
       margin: 1.75rem auto;
       max-width: 460px;
@@ -603,7 +578,6 @@
       margin: 0 auto;
     }
 
-    /* Tarjeta revelada */
     .reveal-sheet {
       background: var(--bg);
       border: 1.5px solid var(--border);
@@ -716,7 +690,6 @@
       view: isConfigured ? "loading" : "setup",
       lobby: {
         participants: [],
-        draw_completed: false,
         votes: { "0-10000": 0, "10000-25000": 0, "10000-40000": 0 }
       },
       selectedPerson: null,
@@ -726,6 +699,7 @@
       wishlist: [],
       envelopeData: null,
       envelopeOpened: false,
+      saving: false,
       error: ""
     };
 
@@ -788,6 +762,24 @@
       render();
     }
 
+    async function openEnvelopeWithPin() {
+      state.error = "";
+      const { data, error } = await db.rpc("open_my_envelope", {
+        p_id: state.selectedPerson.id,
+        p_pin: state.pin
+      });
+      if (error) {
+        state.error = error.message;
+        render();
+        return;
+      }
+      state.envelopeData = data;
+      state.envelopeOpened = false;
+      state.view = "envelope";
+      setProgress(100);
+      render();
+    }
+
     async function handleVerifyPin(e) {
       e.preventDefault();
       state.error = "";
@@ -796,41 +788,10 @@
         render();
         return;
       }
-
-      if (state.lobby.draw_completed) {
-        const { data, error } = await db.rpc("open_my_envelope", {
-          p_id: state.selectedPerson.id,
-          p_pin: state.pin
-        });
-        if (error) {
-          state.error = error.message;
-          render();
-          return;
-        }
-        state.envelopeData = data;
-        state.view = "envelope";
-        setProgress(100);
-        render();
-      } else {
-        const { data, error } = await db.rpc("verify_and_get_card", {
-          p_id: state.selectedPerson.id,
-          p_pin: state.pin
-        });
-        if (error) {
-          state.error = error.message;
-          render();
-          return;
-        }
-        state.budgetVote = data.budget_vote || "10000-25000";
-        state.wishlist = Array.isArray(data.wishlist) ? data.wishlist : [];
-        state.step = 2;
-        state.view = "typeform";
-        setProgress(66);
-        render();
-      }
+      await openEnvelopeWithPin();
     }
 
-    async function handleEditWishlistAfterDraw() {
+    async function handleEditMyCard() {
       state.error = "";
       const { data, error } = await db.rpc("verify_and_get_card", {
         p_id: state.selectedPerson.id,
@@ -843,9 +804,9 @@
       }
       state.budgetVote = data.budget_vote || "10000-25000";
       state.wishlist = Array.isArray(data.wishlist) ? data.wishlist : [];
-      state.step = 3;
+      state.step = 2;
       state.view = "typeform";
-      setProgress(100);
+      setProgress(66);
       render();
     }
 
@@ -858,6 +819,9 @@
         return;
       }
 
+      state.saving = true;
+      render();
+
       const { error } = await db.rpc("submit_participant_card", {
         p_id: state.selectedPerson.id,
         p_pin: state.pin,
@@ -865,33 +829,18 @@
         p_wishlist: state.wishlist
       });
 
+      state.saving = false;
+
       if (error) {
         state.error = error.message;
         render();
         return;
       }
 
-      await loadLobby();
-    }
-
-    async function triggerBlindDraw() {
-      state.view = "drawing";
-      state.error = "";
+      state.selectedPerson.is_ready = true;
+      state.view = "card_saved";
+      setProgress(100);
       render();
-
-      const minDelay = new Promise((resolve) => setTimeout(resolve, 1800));
-      const rpcCall = db.rpc("run_blind_draw");
-      const [, result] = await Promise.all([minDelay, rpcCall]);
-
-      if (result.error) {
-        state.error = result.error.message;
-        state.view = "lobby";
-        render();
-        return;
-      }
-
-      launchConfetti();
-      await loadLobby();
     }
 
     function renderSetup() {
@@ -911,19 +860,12 @@
       const participants = state.lobby.participants || [];
       const readyCount = participants.filter((p) => p.is_ready).length;
       const totalCount = participants.length;
-      const allReady = totalCount > 0 && readyCount === totalCount;
-      const drawDone = Boolean(state.lobby.draw_completed);
       const votes = state.lobby.votes || { "0-10000": 0, "10000-25000": 0, "10000-40000": 0 };
 
       const listHtml = participants
         .map((p) => {
           const exclText = p.excluded_name ? `No le toca ${escapeHtml(p.excluded_name)}` : "Sin restricciones";
-          let actionLabel = "Completar ficha y votar";
-          if (drawDone) {
-            actionLabel = "Abrir mi sobre";
-          } else if (p.is_ready) {
-            actionLabel = "Ficha lista (editar)";
-          }
+          const actionLabel = p.is_ready ? "Ver mi sobre o editar" : "Votar, armar lista y sortear";
 
           return `
             <button type="button" class="person-row ${p.is_ready ? "is-ready" : ""}" data-person-id="${p.id}">
@@ -956,37 +898,17 @@
         `;
       }).join("");
 
-      let ctaHtml = "";
-      if (drawDone) {
-        ctaHtml = `
-          <hr class="divider" />
-          <h3>El sorteo secreto ya está listo</h3>
-          <p>Toca tu nombre arriba e ingresa tu PIN de 4 dígitos para abrir tu sobre dorado y ver la lista de regalos de tu amigo secreto.</p>
-        `;
-      } else if (allReady) {
-        ctaHtml = `
-          <hr class="divider" />
-          <h3>Todos completaron su ficha (${readyCount} de ${totalCount})</h3>
-          <p style="margin-bottom: 1.1rem;">El sorteo se ejecuta de forma invisible en el servidor: nadie sabrá quién le tocó a quién hasta abrir su propio sobre con PIN.</p>
-          <button type="button" class="primary-btn full" id="btn-run-draw">Realizar sorteo secreto</button>
-        `;
-      } else {
-        ctaHtml = `
-          <hr class="divider" />
-          <p class="subtext">Progreso del grupo: <strong>${readyCount} de ${totalCount}</strong> familiares listos. El botón para sortear aparecerá cuando los ${totalCount} hayan votado y guardado su lista.</p>
-        `;
-      }
-
       appEl.innerHTML = `
         <section class="stage-card">
           <h1>Elige tu nombre para participar</h1>
-          <p>Completa tu ficha privada con un PIN de 4 dígitos, vota el monto mínimo del regalo y deja tu lista abierta para quien te regale.</p>
+          <p>Cada familiar entra cuando quiera, crea su PIN de 4 dígitos, vota el monto mínimo, anota su lista abierta y descubre al instante a su amigo secreto.</p>
           ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
           <div class="roster-list">${listHtml}</div>
           <hr class="divider" />
           <h3>Votación de monto mínimo</h3>
           <div class="vote-summary">${voteBarsHtml}</div>
-          ${ctaHtml}
+          <hr class="divider" />
+          <p class="subtext">Fichas completadas hasta ahora: <strong>${readyCount} de ${totalCount}</strong> familiares.</p>
         </section>
       `;
 
@@ -996,26 +918,14 @@
           if (person) openPersonFlow(person);
         });
       });
-
-      const drawBtn = document.getElementById("btn-run-draw");
-      if (drawBtn) {
-        drawBtn.addEventListener("click", triggerBlindDraw);
-      }
     }
 
     function renderVerifyPin() {
       const p = state.selectedPerson;
-      const title = state.lobby.draw_completed
-        ? `Abre tu sobre, ${escapeHtml(p.name)}`
-        : `Ingresa tu PIN, ${escapeHtml(p.name)}`;
-      const subtitle = state.lobby.draw_completed
-        ? "Escribe el PIN de 4 dígitos que creaste al llenar tu ficha para descubrir a tu amigo secreto."
-        : "Escribe tu PIN de 4 dígitos para revisar o actualizar tu voto y tu lista de regalos.";
-
       appEl.innerHTML = `
         <section class="stage-card">
-          <h2>${title}</h2>
-          <p>${subtitle}</p>
+          <h2>Ingresa tu PIN, ${escapeHtml(p.name)}</h2>
+          <p>Escribe el PIN de 4 dígitos que creaste al guardar tu ficha para abrir tu sobre secreto o actualizar tu lista de regalos.</p>
           ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
           <form id="pin-form">
             <input
@@ -1031,7 +941,7 @@
             />
             <div class="step-footer">
               <button type="button" class="ghost-action" id="btn-back-lobby">Volver al grupo</button>
-              <button type="submit" class="primary-btn">${state.lobby.draw_completed ? "Ir a mi sobre" : "Continuar"}</button>
+              <button type="submit" class="primary-btn">Abrir mi sobre</button>
             </div>
           </form>
         </section>
@@ -1056,7 +966,7 @@
         appEl.innerHTML = `
           <section class="stage-card">
             <h2>Crea tu PIN secreto, ${escapeHtml(p.name)}</h2>
-            <p>Elige 4 números fáciles de recordar para ti. Nadie más podrá abrir tu sobre ni editar tu lista de regalos.</p>
+            <p>Elige 4 números fáciles de recordar para ti. Lo usarás para abrir tu sobre y volver a entrar cuando quieras revisar la lista de tu amigo secreto.</p>
             ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
             <form id="step1-form">
               <input
@@ -1118,7 +1028,7 @@
         appEl.innerHTML = `
           <section class="stage-card">
             <h2>¿Qué monto mínimo prefieres para el regalo?</h2>
-            <p>Tu voto se suma al del resto de la familia para definir el presupuesto del intercambio (puedes pulsar A, B o C).</p>
+            <p>Tu voto se suma al de los demás familiares para definir el presupuesto (también puedes pulsar A, B o C).</p>
             ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
             <div class="choice-stack">${choicesHtml}</div>
             <div class="step-footer">
@@ -1137,7 +1047,7 @@
 
         document.getElementById("btn-prev-2").addEventListener("click", () => {
           if (p.is_ready) {
-            loadLobby();
+            openEnvelopeWithPin();
           } else {
             state.step = 1;
             render();
@@ -1175,7 +1085,7 @@
         appEl.innerHTML = `
           <section class="stage-card">
             <h2>Arma tu lista abierta de regalos</h2>
-            <p>Quien te saque en el sorteo verá estas ideas dentro de su sobre. Puedes agregar tallas, colores, tiendas o enlaces.</p>
+            <p>Quien te saque en el sorteo verá estas ideas dentro de su sobre (y podrás volver a editar esta lista cuando quieras).</p>
             ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
             <form class="wish-form" id="add-wish-form">
               <input type="text" class="text-input" id="wish-title" placeholder="Ej: Libro, taza térmica, calcetines..." />
@@ -1184,8 +1094,10 @@
             </form>
             ${itemsHtml}
             <div class="step-footer">
-              <button type="button" class="ghost-action" id="btn-prev-3">${state.lobby.draw_completed ? "Volver a mi sobre" : "Atrás"}</button>
-              <button type="button" class="primary-btn" id="btn-save-card">Guardar mi ficha y voto</button>
+              <button type="button" class="ghost-action" id="btn-prev-3">Atrás</button>
+              <button type="button" class="primary-btn" id="btn-save-card" ${state.saving ? "disabled" : ""}>
+                ${state.saving ? "Guardando..." : "Guardar ficha y continuar"}
+              </button>
             </div>
           </section>
         `;
@@ -1212,13 +1124,8 @@
         });
 
         document.getElementById("btn-prev-3").addEventListener("click", () => {
-          if (state.lobby.draw_completed) {
-            state.view = "envelope";
-            render();
-          } else {
-            state.step = 2;
-            render();
-          }
+          state.step = 2;
+          render();
         });
 
         document.getElementById("btn-save-card").addEventListener("click", async () => {
@@ -1232,14 +1139,26 @@
       }
     }
 
-    function renderDrawing() {
+    function renderCardSaved() {
+      const p = state.selectedPerson;
       appEl.innerHTML = `
-        <section class="stage-card drum-stage">
-          <div class="drum-orb">★</div>
-          <h2>Mezclando los nombres en secreto</h2>
-          <p style="margin: 0 auto;">Verificando exclusiones de pareja y cerrando los 5 sobres individuales...</p>
+        <section class="stage-card">
+          <h2>Tu ficha y voto quedaron guardados, ${escapeHtml(p.name)}</h2>
+          <p>No necesitas esperar a que los demás familiares completen su ficha. Tu sobre secreto ya está listo para abrirse ahora mismo.</p>
+          ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
+          <div class="step-footer">
+            <button type="button" class="ghost-action" id="btn-saved-lobby">Volver al inicio</button>
+            <button type="button" class="primary-btn" id="btn-reveal-now">Revisar quién es mi amigo secreto</button>
+          </div>
         </section>
       `;
+
+      document.getElementById("btn-saved-lobby").addEventListener("click", () => {
+        state.pin = "";
+        loadLobby();
+      });
+
+      document.getElementById("btn-reveal-now").addEventListener("click", openEnvelopeWithPin);
     }
 
     function renderEnvelope() {
@@ -1255,34 +1174,51 @@
       }
 
       const wishlist = Array.isArray(info.receiver_wishlist) ? info.receiver_wishlist : [];
-      const wishListHtml =
-        wishlist.length === 0
-          ? `<p class="subtext">Aún no dejó ideas anotadas en su lista.</p>`
-          : wishlist
-              .map((item, idx) => {
-                const isChecked = Boolean(checkedMap[idx]);
-                return `
-                  <label class="check-row ${isChecked ? "checked" : ""}">
-                    <input type="checkbox" data-check-idx="${idx}" ${isChecked ? "checked" : ""} />
-                    <span>
-                      <strong class="wish-title-text">${escapeHtml(item.title)}</strong>
-                      ${item.note ? `<span class="subtext" style="display:block;">${escapeHtml(item.note)}</span>` : ""}
-                    </span>
-                  </label>
-                `;
-              })
-              .join("");
+      const votesComplete = Number(info.ready_count) === Number(info.total_count);
+      const budgetStatusText = votesComplete
+        ? `Presupuesto mínimo acordado: ${budgetLabel(info.winning_budget)} (votación cerrada con los ${info.total_count} votos)`
+        : `Presupuesto ganando hasta ahora: ${budgetLabel(info.winning_budget)} (${info.ready_count} de ${info.total_count} votos registrados, puede cambiar cuando voten los demás)`;
+
+      let receiverListSection = "";
+      if (!info.receiver_ready) {
+        receiverListSection = `
+          <div class="info-box">
+            <p><strong>${escapeHtml(info.receiver_name)}</strong> aún no ha completado su ficha ni subido su lista de regalos. Vuelve a entrar con tu PIN más adelante para ver sus ideas.</p>
+          </div>
+        `;
+      } else if (wishlist.length === 0) {
+        receiverListSection = `<p class="subtext" style="margin-top: 0.75rem;">${escapeHtml(info.receiver_name)} aún no dejó ideas anotadas en su lista.</p>`;
+      } else {
+        const itemsHtml = wishlist
+          .map((item, idx) => {
+            const isChecked = Boolean(checkedMap[idx]);
+            return `
+              <label class="check-row ${isChecked ? "checked" : ""}">
+                <input type="checkbox" data-check-idx="${idx}" ${isChecked ? "checked" : ""} />
+                <span>
+                  <strong class="wish-title-text">${escapeHtml(item.title)}</strong>
+                  ${item.note ? `<span class="subtext" style="display:block;">${escapeHtml(item.note)}</span>` : ""}
+                </span>
+              </label>
+            `;
+          })
+          .join("");
+
+        receiverListSection = `
+          <p class="subtext" style="margin-top: 0.35rem;">Marca los regalos que ya revisaste o compraste (se guarda solo en tu teléfono).</p>
+          <div style="margin-top: 0.75rem;">${itemsHtml}</div>
+        `;
+      }
 
       const revealContent = state.envelopeOpened
         ? `
           <div class="reveal-sheet">
             <span class="subtext">Te tocó regalarle a:</span>
             <div class="recipient-hero">${escapeHtml(info.receiver_name)}</div>
-            <p><strong>Presupuesto mínimo acordado:</strong> ${budgetLabel(info.winning_budget)}</p>
+            <p>${budgetStatusText}</p>
             <hr class="divider" />
-            <h3>Su lista abierta de regalos</h3>
-            <p class="subtext">Marca los regalos que ya revisaste o compraste (se guarda solo en tu teléfono).</p>
-            <div style="margin-top: 0.75rem;">${wishListHtml}</div>
+            <h3>Lista abierta de ${escapeHtml(info.receiver_name)}</h3>
+            ${receiverListSection}
           </div>
         `
         : "";
@@ -1304,7 +1240,7 @@
           ${revealContent}
 
           <div class="step-footer">
-            <button type="button" class="ghost-action" id="btn-edit-my-wishes">Actualizar mi propia lista</button>
+            <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mi lista o voto</button>
             <button type="button" class="primary-btn" id="btn-finish-envelope">Cerrar y volver al inicio</button>
           </div>
         </section>
@@ -1327,7 +1263,7 @@
         });
       });
 
-      document.getElementById("btn-edit-my-wishes").addEventListener("click", handleEditWishlistAfterDraw);
+      document.getElementById("btn-edit-my-card").addEventListener("click", handleEditMyCard);
       document.getElementById("btn-finish-envelope").addEventListener("click", () => {
         state.pin = "";
         state.envelopeData = null;
@@ -1345,11 +1281,10 @@
       if (state.view === "lobby") return renderLobby();
       if (state.view === "verify_pin") return renderVerifyPin();
       if (state.view === "typeform") return renderTypeform();
-      if (state.view === "drawing") return renderDrawing();
+      if (state.view === "card_saved") return renderCardSaved();
       if (state.view === "envelope") return renderEnvelope();
     }
 
-    // Atajos de teclado en votación Typeform (A, B, C)
     document.addEventListener("keydown", (e) => {
       if (state.view === "typeform" && state.step === 2) {
         const key = e.key.toUpperCase();
@@ -1373,7 +1308,6 @@
       if (isConfigured) loadLobby();
     });
 
-    // Nieve invernal sutil
     (function initSnow() {
       const canvas = document.getElementById("snow-canvas");
       const ctx = canvas.getContext("2d");
@@ -1411,7 +1345,6 @@
       tick();
     })();
 
-    // Confeti al sortear y abrir el sobre
     function launchConfetti() {
       const canvas = document.getElementById("confetti-canvas");
       const ctx = canvas.getContext("2d");
@@ -1449,7 +1382,6 @@
       frame();
     }
 
-    // Arranque inicial
     if (isConfigured) {
       loadLobby();
     } else {
