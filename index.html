@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Amigo Secreto Familiar 2026</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23C89B3C' d='M12 2L14.6 8.2L21.3 8.8L16.2 13.2L17.8 19.8L12 16.3L6.2 19.8L7.8 13.2L2.7 8.8L9.4 8.2L12 2Z'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -118,7 +119,7 @@
     }
 
     #confetti-canvas {
-      z-index: 60;
+      z-index: 70;
     }
 
     .progress-rail {
@@ -181,6 +182,10 @@
       padding: 0.55rem 0.95rem;
       border-radius: 10px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
       transition: border-color 180ms ease, background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -429,6 +434,28 @@
       cursor: not-allowed;
     }
 
+    .forest-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--forest);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 0.85rem 1.35rem;
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .forest-btn:hover {
+      background: #10332B;
+      transform: translateY(-1px);
+    }
+
     .pin-input {
       width: 100%;
       max-width: 240px;
@@ -543,9 +570,9 @@
     }
 
     .textarea-input {
-      min-height: 115px;
+      min-height: 110px;
       resize: vertical;
-      margin-top: 1.25rem;
+      margin-top: 1rem;
       line-height: 1.5;
     }
 
@@ -625,6 +652,20 @@
       color: var(--ink);
     }
 
+    .new-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #E6F4EE;
+      border: 1px solid #B7DEC9;
+      color: var(--forest);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 99px;
+      margin-bottom: 0.65rem;
+    }
+
     /* Tómbola navideña */
     .drum-stage {
       text-align: center;
@@ -682,7 +723,6 @@
       cursor: default;
     }
 
-    /* Solapa superior del sobre */
     .envelope-flap {
       position: absolute;
       top: 0;
@@ -703,7 +743,6 @@
       z-index: 1;
     }
 
-    /* Papelito navideño que emerge desde el interior */
     .paper-slip {
       position: absolute;
       left: 7%;
@@ -755,7 +794,6 @@
       display: block;
     }
 
-    /* Frente del bolsillo del sobre (SVG) que tapa la base del papelito */
     .envelope-pocket-svg {
       position: absolute;
       inset: 0;
@@ -766,7 +804,6 @@
       pointer-events: none;
     }
 
-    /* Sello dorado de lacre */
     .wax-seal {
       position: absolute;
       top: 52%;
@@ -800,12 +837,12 @@
       color: var(--ink);
     }
 
-    /* Alerta sorpresiva de privacidad */
-    .privacy-modal-backdrop {
+    /* Modales (Privacidad y Revelación Festiva) */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(16, 42, 36, 0.56);
-      backdrop-filter: blur(4px);
+      background: rgba(16, 42, 36, 0.68);
+      backdrop-filter: blur(6px);
       z-index: 55;
       display: flex;
       align-items: center;
@@ -819,22 +856,28 @@
       to { opacity: 1; }
     }
 
-    .privacy-modal {
+    .modal-card {
       background: var(--surface);
       border: 1.5px solid var(--border);
-      border-radius: 22px;
-      max-width: 440px;
+      border-radius: 24px;
+      max-width: 460px;
       width: 100%;
       padding: 2rem 1.75rem;
       text-align: center;
-      box-shadow: 0 24px 48px rgba(16, 42, 36, 0.24);
-      animation: popAlert 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 24px 52px rgba(16, 42, 36, 0.28);
+      animation: popAlert 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .modal-card.festive-reveal {
+      background: linear-gradient(180deg, #FFFDF8 0%, #FFFFFF 100%);
+      border: 2px solid var(--gold);
     }
 
     @keyframes popAlert {
       from {
         opacity: 0;
-        transform: scale(0.92) translateY(10px);
+        transform: scale(0.92) translateY(12px);
       }
       to {
         opacity: 1;
@@ -842,13 +885,31 @@
       }
     }
 
-    .privacy-modal h2 {
+    .modal-card h2 {
       padding-right: 0;
-      margin-top: 0.85rem;
+      margin-top: 0.75rem;
     }
 
-    .privacy-modal p {
-      margin: 0 auto 1.5rem;
+    .modal-card p {
+      margin: 0 auto 1.35rem;
+    }
+
+    .reveal-hero-box {
+      background: #FFFDF8;
+      border: 1.5px dashed rgba(198, 46, 40, 0.38);
+      border-radius: 16px;
+      padding: 1.25rem 1rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .reveal-hero-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.85rem, 5vw, 2.45rem);
+      color: var(--accent);
+      line-height: 1.1;
+      display: block;
+      margin-top: 0.3rem;
     }
 
     .modal-actions {
@@ -857,13 +918,56 @@
       gap: 0.65rem;
     }
 
+    /* Escudo de pantalla oculta */
+    .privacy-shield-box {
+      background: var(--surface-subtle);
+      border: 1.5px dashed var(--border);
+      border-radius: 18px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    /* Tarjeta de dashboard de misión navideña */
+    .mission-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+
     .reveal-sheet {
       background: #F9FBFA;
       border: 1.5px solid var(--border);
       border-radius: 18px;
-      padding: 1.75rem;
-      margin-top: 1.25rem;
-      animation: stageEnter 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 1.65rem;
+      margin-top: 1.15rem;
+      animation: stageEnter 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .match-banner {
+      background: #FFFDF8;
+      border: 1.5px solid #E5DEC9;
+      border-radius: 16px;
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .match-name-large {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.65rem, 4vw, 2.25rem);
+      color: var(--accent);
+      line-height: 1.12;
+      display: block;
+      margin-top: 0.2rem;
     }
 
     .check-row {
@@ -884,11 +988,29 @@
       margin-top: 2px;
       accent-color: var(--forest);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .check-row.checked .wish-title-text {
       text-decoration: line-through;
       color: var(--muted);
+    }
+
+    .private-notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .saved-pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--forest);
+      background: #E6F4EE;
+      padding: 0.2rem 0.6rem;
+      border-radius: 99px;
     }
 
     .gift-illustration {
@@ -978,10 +1100,10 @@
     const SUPABASE_ANON_KEY = "sb_publishable_Q4lksbsjqpfBZlT3ibIk7Q_c0mPHPaW";
 
     const BUDGET_OPTIONS = [
-  { code: "0-10000", key: "A", label: "$10.000 a $20.000", desc: "Un detalle con mucho ingenio y cariño" },
-  { code: "10000-25000", key: "B", label: "$10.000 a $30.000", desc: "El punto justo para un regalo memorable" },
-  { code: "10000-40000", key: "C", label: "$10.000 a $40.000", desc: "Modo Viejo Pascuero generoso" }
-];
+      { code: "10000-20000", key: "A", label: "$10.000 a $20.000", desc: "Un detalle con mucho ingenio y cariño" },
+      { code: "10000-30000", key: "B", label: "$10.000 a $30.000", desc: "El punto justo para un regalo memorable" },
+      { code: "10000-40000", key: "C", label: "$10.000 a $40.000", desc: "Modo Viejo Pascuero generoso" }
+    ];
 
     const OBVIOUS_PINS = new Set([
       "0000", "1111", "2222", "3333", "4444",
@@ -1038,18 +1160,23 @@
         participants: [],
         ready_count: 0,
         total_count: 5,
-        votes: { "0-10000": 0, "10000-25000": 0, "10000-40000": 0 },
+        votes: { "10000-20000": 0, "10000-30000": 0, "10000-40000": 0 },
         winning_budget: null
       },
       selectedPerson: null,
       pin: "",
       step: 1,
-      budgetVote: "10000-25000",
+      budgetVote: "10000-30000",
       wishlist: [],
       avoidNotes: "",
       envelopeData: null,
       envelopeOpened: false,
+      alreadyRevealed: false,
+      privacyConfirmedForSession: false,
       showPrivacyAlert: false,
+      showRevealModal: false,
+      receiverJustCompleted: false,
+      cardDownloadNotice: "",
       saving: false,
       error: ""
     };
@@ -1060,6 +1187,15 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function formatTextWithLinks(str) {
+      const escaped = escapeHtml(str);
+      const urlRegex = /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi;
+      return escaped.replace(urlRegex, (match) => {
+        const href = match.startsWith("http") ? match : `https://${match}`;
+        return `<a href="${href}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color: var(--accent); font-weight: 600; text-decoration: underline; word-break: break-all;">${match} ↗</a>`;
+      });
     }
 
     function budgetLabel(code) {
@@ -1075,6 +1211,18 @@
         progressRail.classList.add("visible");
         progressFill.style.width = `${percent}%`;
       }
+    }
+
+    function resetEnvelopeState() {
+      state.pin = "";
+      state.envelopeData = null;
+      state.envelopeOpened = false;
+      state.alreadyRevealed = false;
+      state.privacyConfirmedForSession = false;
+      state.showPrivacyAlert = false;
+      state.showRevealModal = false;
+      state.receiverJustCompleted = false;
+      state.cardDownloadNotice = "";
     }
 
     async function loadLobby() {
@@ -1095,18 +1243,15 @@
 
     function openPersonFlow(person) {
       state.selectedPerson = person;
-      state.pin = "";
+      resetEnvelopeState();
       state.error = "";
-      state.envelopeData = null;
-      state.envelopeOpened = false;
-      state.showPrivacyAlert = false;
 
       if (person.is_ready) {
         state.view = "verify_pin";
         setProgress(50);
       } else {
         state.step = 1;
-        state.budgetVote = "10000-25000";
+        state.budgetVote = "10000-30000";
         state.wishlist = [];
         state.avoidNotes = "";
         state.view = "typeform";
@@ -1117,10 +1262,11 @@
 
     async function openEnvelopeWithPin() {
       state.error = "";
+      state.cardDownloadNotice = "";
       state.view = "drum_roll";
       render();
 
-      const minSpin = new Promise((resolve) => setTimeout(resolve, 1300));
+      const minSpin = new Promise((resolve) => setTimeout(resolve, 1100));
       const rpcCall = db.rpc("open_my_envelope", {
         p_id: state.selectedPerson.id,
         p_pin: state.pin
@@ -1135,9 +1281,28 @@
         return;
       }
 
-      state.envelopeData = result.data;
-      state.envelopeOpened = false;
-      state.showPrivacyAlert = false;
+      const data = result.data;
+      const giverId = state.selectedPerson.id;
+      const revealedKey = `asf_revealed_${giverId}`;
+      const seenReadyKey = `asf_seen_ready_${giverId}`;
+
+      const wasRevealed = localStorage.getItem(revealedKey) === "1";
+      const prevSeenReady = localStorage.getItem(seenReadyKey);
+
+      if (prevSeenReady === "0" && data.receiver_ready) {
+        state.receiverJustCompleted = true;
+      } else {
+        state.receiverJustCompleted = false;
+      }
+      localStorage.setItem(seenReadyKey, data.receiver_ready ? "1" : "0");
+
+      state.envelopeData = data;
+      state.alreadyRevealed = wasRevealed;
+      state.envelopeOpened = wasRevealed;
+      state.privacyConfirmedForSession = false;
+      // Si ya lo había abierto antes, pedimos confirmación de privacidad antes de mostrar el resumen
+      state.showPrivacyAlert = wasRevealed;
+      state.showRevealModal = false;
       state.view = "envelope";
       setProgress(100);
       render();
@@ -1165,7 +1330,7 @@
         render();
         return;
       }
-      state.budgetVote = data.budget_vote || "10000-25000";
+      state.budgetVote = data.budget_vote || "10000-30000";
       state.wishlist = Array.isArray(data.wishlist) ? data.wishlist : [];
       state.avoidNotes = data.avoid_notes || "";
       const allVoted = Number(state.lobby.ready_count) === Number(state.lobby.total_count);
@@ -1209,12 +1374,209 @@
       render();
     }
 
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    async function downloadReminderCard() {
+      const info = state.envelopeData;
+      if (!info) return;
+
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      const canvas = document.createElement("canvas");
+      const W = 1080;
+      const H = 1350;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#102A24");
+      bgGrad.addColorStop(1, "#1A4E42");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#C89B3C";
+      ctx.lineWidth = 4;
+      drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 34);
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#E8C36B";
+      ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("★  AMIGO SECRETO FAMILIAR 2026  ★", W / 2, 118);
+
+      ctx.fillStyle = "#CBE0D9";
+      ctx.font = "500 24px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(`Recordatorio privado de ${info.giver_name}`, W / 2, 160);
+
+      const cardX = 76;
+      const cardY = 200;
+      const cardW = W - 152;
+      const cardH = H - 310;
+      ctx.fillStyle = "#FFFDF8";
+      drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 28);
+      ctx.fill();
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(198, 46, 40, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 8]);
+      drawRoundedRect(ctx, cardX + 18, cardY + 18, cardW - 36, cardH - 36, 20);
+      ctx.stroke();
+      ctx.restore();
+
+      let cursorY = cardY + 84;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#49625C";
+      ctx.font = "600 26px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("Esta Navidad te toca sorprender a:", W / 2, cursorY);
+
+      cursorY += 66;
+      ctx.fillStyle = "#C62E28";
+      ctx.font = "700 54px 'Fraunces', Georgia, serif";
+      const nameLines = wrapCanvasLines(ctx, info.receiver_name, cardW - 100);
+      for (const line of nameLines) {
+        ctx.fillText(line, W / 2, cursorY);
+        cursorY += 62;
+      }
+
+      cursorY += 6;
+      const votesComplete = Number(info.ready_count) === Number(info.total_count);
+      const budgetText = votesComplete
+        ? `Presupuesto acordado: ${budgetLabel(info.winning_budget)}`
+        : `Presupuesto liderando: ${budgetLabel(info.winning_budget)}`;
+
+      ctx.fillStyle = "#EEF3F1";
+      drawRoundedRect(ctx, cardX + 90, cursorY - 34, cardW - 180, 52, 26);
+      ctx.fill();
+
+      ctx.fillStyle = "#17463B";
+      ctx.font = "700 24px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(budgetText, W / 2, cursorY);
+
+      cursorY += 48;
+      ctx.strokeStyle = "#DCE4E1";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cardX + 54, cursorY);
+      ctx.lineTo(cardX + cardW - 54, cursorY);
+      ctx.stroke();
+
+      cursorY += 54;
+      ctx.textAlign = "left";
+      const leftMargin = cardX + 60;
+      const contentWidth = cardW - 120;
+
+      ctx.fillStyle = "#102A24";
+      ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("Ideas que le encantarían:", leftMargin, cursorY);
+      cursorY += 42;
+
+      const wishlist = Array.isArray(info.receiver_wishlist) ? info.receiver_wishlist : [];
+      if (!info.receiver_ready || wishlist.length === 0) {
+        ctx.fillStyle = "#49625C";
+        ctx.font = "500 24px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("• Aún preparando su lista de deseos.", leftMargin, cursorY);
+        cursorY += 44;
+      } else {
+        const visibleItems = wishlist.slice(0, 6);
+        for (const item of visibleItems) {
+          const itemText = item.note ? `• ${item.title} (${item.note})` : `• ${item.title}`;
+          ctx.fillStyle = "#102A24";
+          ctx.font = "500 24px 'Plus Jakarta Sans', sans-serif";
+          const itemLines = wrapCanvasLines(ctx, itemText, contentWidth);
+          for (const l of itemLines) {
+            if (cursorY > cardY + cardH - 210) break;
+            ctx.fillText(l, leftMargin, cursorY);
+            cursorY += 34;
+          }
+          cursorY += 8;
+        }
+        if (wishlist.length > 6) {
+          ctx.fillStyle = "#49625C";
+          ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(`+ ${wishlist.length - 6} ideas más en la página web`, leftMargin, cursorY);
+          cursorY += 36;
+        }
+      }
+
+      if (info.receiver_ready && info.receiver_avoid_notes) {
+        cursorY += 22;
+        ctx.fillStyle = "#C62E28";
+        ctx.font = "700 26px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("Nota para el Viejo Pascuero: mejor evitar:", leftMargin, cursorY);
+        cursorY += 38;
+
+        ctx.fillStyle = "#49625C";
+        ctx.font = "500 23px 'Plus Jakarta Sans', sans-serif";
+        const avoidLines = wrapCanvasLines(ctx, info.receiver_avoid_notes, contentWidth);
+        for (const l of avoidLines.slice(0, 4)) {
+          if (cursorY > cardY + cardH - 36) break;
+          ctx.fillText(l, leftMargin, cursorY);
+          cursorY += 32;
+        }
+      }
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#CBE0D9";
+      ctx.font = "500 22px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("Guarda esta tarjeta en tu galería para revisarla sin internet", W / 2, H - 64);
+
+      const safeSlug = String(info.giver_name || "familia")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-");
+
+      const dataUrl = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.download = `amigo-secreto-${safeSlug}.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      state.cardDownloadNotice = "Tarjeta descargada. Revisa tus descargas o galería de fotos.";
+      render();
+    }
+
     function renderSetup() {
       appEl.innerHTML = `
         <section class="stage-card">
           ${HOLLY_SVG}
           <h1>Falta conectar Supabase</h1>
-          <p>Pega tu Project URL y tu anon public key en las líneas 18 y 19 de este archivo index.html para encender el Amigo Secreto Familiar.</p>
+          <p>Pega tu Project URL y tu anon public key en las líneas 19 y 20 de este archivo index.html para encender el Amigo Secreto Familiar.</p>
           <div class="code-snippet">1. Ejecuta el script SQL en el SQL Editor de Supabase.
 2. Copia Project URL y anon public key desde Project Settings &gt; API.
 3. Pégalos arriba en index.html y guarda los cambios en GitHub.</div>
@@ -1227,12 +1589,17 @@
       const readyCount = Number(state.lobby.ready_count || 0);
       const totalCount = Number(state.lobby.total_count || participants.length);
       const allVoted = totalCount > 0 && readyCount === totalCount;
-      const votes = state.lobby.votes || { "0-10000": 0, "10000-25000": 0, "10000-40000": 0 };
+      const votes = state.lobby.votes || { "10000-20000": 0, "10000-30000": 0, "10000-40000": 0 };
 
       const listHtml = participants
         .map((p) => {
+          const wasRevealedLocal = localStorage.getItem(`asf_revealed_${p.id}`) === "1";
           const statusDesc = p.is_ready ? "Pistas guardadas" : "Aún sin pistas";
-          const actionLabel = p.is_ready ? "Entrar a mi sobre" : "Dejar mis pistas";
+          const actionLabel = !p.is_ready
+            ? "Dejar mis pistas"
+            : wasRevealedLocal
+              ? "Revisar mi misión"
+              : "Entrar a mi sobre";
 
           return `
             <button type="button" class="person-row ${p.is_ready ? "is-ready" : ""}" data-person-id="${p.id}">
@@ -1312,7 +1679,7 @@
         <section class="stage-card">
           ${HOLLY_SVG}
           <h2>Tu bóveda navideña, ${escapeHtml(p.name)}</h2>
-          <p>Escribe la clave de 4 números que creaste al dejar tus pistas para ir a tu sobre secreto o actualizar tu lista de deseos.</p>
+          <p>Escribe la clave de 4 números que creaste al dejar tus pistas para recordar quién es tu amigo secreto o actualizar tu lista de deseos.</p>
           ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
           <form id="pin-form">
             <input
@@ -1324,18 +1691,17 @@
               id="pin-field"
               placeholder="••••"
               value="${escapeHtml(state.pin)}"
-              autofocus
             />
             <div class="step-footer">
               <button type="button" class="ghost-action" id="btn-back-lobby">Volver al inicio</button>
-              <button type="submit" class="primary-btn">Entrar a mi sobre</button>
+              <button type="submit" class="primary-btn">Entrar a mi ficha</button>
             </div>
           </form>
         </section>
       `;
 
       const pinField = document.getElementById("pin-field");
-      pinField.focus();
+      requestAnimationFrame(() => pinField.focus());
       pinField.addEventListener("input", (e) => {
         state.pin = e.target.value.replace(/\D/g, "").slice(0, 4);
         e.target.value = state.pin;
@@ -1366,7 +1732,6 @@
                 id="new-pin-field"
                 placeholder="••••"
                 value="${escapeHtml(state.pin)}"
-                autofocus
               />
               <div class="step-footer">
                 <button type="button" class="ghost-action" id="btn-cancel-tf">Cancelar</button>
@@ -1377,7 +1742,7 @@
         `;
 
         const input = document.getElementById("new-pin-field");
-        input.focus();
+        requestAnimationFrame(() => input.focus());
         input.addEventListener("input", (e) => {
           state.pin = e.target.value.replace(/\D/g, "").slice(0, 4);
           e.target.value = state.pin;
@@ -1466,8 +1831,8 @@
                     (item, idx) => `
                   <li class="wish-item">
                     <div>
-                      <strong>${escapeHtml(item.title)}</strong>
-                      ${item.note ? `<div class="subtext">${escapeHtml(item.note)}</div>` : ""}
+                      <strong>${formatTextWithLinks(item.title)}</strong>
+                      ${item.note ? `<div class="subtext">${formatTextWithLinks(item.note)}</div>` : ""}
                     </div>
                     <button type="button" class="remove-item" data-remove-idx="${idx}">Quitar</button>
                   </li>
@@ -1484,7 +1849,7 @@
             ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
             <form class="wish-form" id="add-wish-form">
               <input type="text" class="text-input" id="wish-title" placeholder="Ej: Libro, taza térmica, calcetines..." />
-              <input type="text" class="text-input" id="wish-note" placeholder="Detalle opcional (color, talla, link)" />
+              <input type="text" class="text-input" id="wish-note" placeholder="Detalle opcional (color, talla o link https://...)" />
               <button type="submit" class="ghost-action">Agregar</button>
             </form>
             ${itemsHtml}
@@ -1497,7 +1862,7 @@
 
         const titleInput = document.getElementById("wish-title");
         const noteInput = document.getElementById("wish-note");
-        titleInput.focus();
+        requestAnimationFrame(() => titleInput.focus());
 
         document.getElementById("add-wish-form").addEventListener("submit", (e) => {
           e.preventDefault();
@@ -1563,7 +1928,7 @@
         `;
 
         const avoidField = document.getElementById("avoid-notes-field");
-        avoidField.focus();
+        requestAnimationFrame(() => avoidField.focus());
         avoidField.addEventListener("input", (e) => {
           state.avoidNotes = e.target.value;
         });
@@ -1594,7 +1959,7 @@
       `;
 
       document.getElementById("btn-saved-lobby").addEventListener("click", () => {
-        state.pin = "";
+        resetEnvelopeState();
         loadLobby();
       });
 
@@ -1610,7 +1975,7 @@
             </svg>
           </div>
           <h2>Sacando tu papelito del gorro navideño...</h2>
-          <p style="margin: 0 auto;">Preparando tu sobre privado con sello dorado.</p>
+          <p style="margin: 0 auto;">Preparando tu bóveda privada.</p>
         </section>
       `;
     }
@@ -1619,13 +1984,18 @@
       const info = state.envelopeData;
       if (!info) return;
 
-      const storageKey = `asf_checked_${state.selectedPerson.id}`;
+      const giverId = state.selectedPerson.id;
+      const checkedStorageKey = `asf_checked_${giverId}`;
+      const notesStorageKey = `asf_notes_${giverId}`;
+
       let checkedMap = {};
       try {
-        checkedMap = JSON.parse(localStorage.getItem(storageKey) || "{}");
+        checkedMap = JSON.parse(localStorage.getItem(checkedStorageKey) || "{}");
       } catch (_) {
         checkedMap = {};
       }
+
+      const privateNotes = localStorage.getItem(notesStorageKey) || "";
 
       const wishlist = Array.isArray(info.receiver_wishlist) ? info.receiver_wishlist : [];
       const votesComplete = Number(info.ready_count) === Number(info.total_count);
@@ -1644,6 +2014,10 @@
           </div>
         `;
       } else {
+        const newBadgeHtml = state.receiverJustCompleted
+          ? `<div class="new-badge">✨ ¡Ya subió sus pistas!</div>`
+          : "";
+
         const itemsHtml =
           wishlist.length === 0
             ? `<p class="subtext" style="margin-top: 0.5rem;">Aún no dejó ideas anotadas en su lista.</p>`
@@ -1657,8 +2031,8 @@
                       <label class="check-row ${isChecked ? "checked" : ""}">
                         <input type="checkbox" data-check-idx="${idx}" ${isChecked ? "checked" : ""} />
                         <span>
-                          <strong class="wish-title-text">${escapeHtml(item.title)}</strong>
-                          ${item.note ? `<span class="subtext" style="display:block;">${escapeHtml(item.note)}</span>` : ""}
+                          <strong class="wish-title-text">${formatTextWithLinks(item.title)}</strong>
+                          ${item.note ? `<span class="subtext" style="display:block;">${formatTextWithLinks(item.note)}</span>` : ""}
                         </span>
                       </label>
                     `;
@@ -1668,10 +2042,11 @@
             `;
 
         const avoidHtml = info.receiver_avoid_notes
-          ? `<div class="avoid-box"><p style="color: var(--ink);">${escapeHtml(info.receiver_avoid_notes)}</p></div>`
+          ? `<div class="avoid-box"><p style="color: var(--ink);">${formatTextWithLinks(info.receiver_avoid_notes)}</p></div>`
           : `<p class="subtext" style="margin-top: 0.35rem;">No dejó restricciones: ¡tienes libertad creativa!</p>`;
 
         receiverListSection = `
+          ${newBadgeHtml}
           ${itemsHtml}
           <hr class="divider" />
           <h3>Nota para el Viejo Pascuero: mejor evitar</h3>
@@ -1679,10 +2054,18 @@
         `;
       }
 
+      const confirmBtnLabel = state.alreadyRevealed
+        ? "¡Nadie mira! Mostrar mi amigo secreto"
+        : "¡Nadie mira! Romper el sello";
+
+      const secondaryCancelLabel = state.alreadyRevealed
+        ? "Volver al inicio"
+        : "Esperar un segundo";
+
       const privacyModalHtml = state.showPrivacyAlert
         ? `
-          <div class="privacy-modal-backdrop" id="privacy-backdrop">
-            <div class="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+          <div class="modal-backdrop" id="privacy-backdrop">
+            <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
               <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                 <circle cx="32" cy="32" r="30" fill="#FDF2F2" stroke="#C62E28" stroke-width="2"/>
                 <path d="M14 32C18.5 23.5 24.8 20 32 20C39.2 20 45.5 23.5 50 32C45.5 40.5 39.2 44 32 44C24.8 44 18.5 40.5 14 32Z" stroke="#102A24" stroke-width="2.5" fill="#FFFFFF"/>
@@ -1690,86 +2073,247 @@
                 <line x1="18" y1="46" x2="46" y2="18" stroke="#C62E28" stroke-width="3" stroke-linecap="round"/>
               </svg>
               <h2 id="privacy-title">¡Alto ahí, agente navideño!</h2>
-              <p>Asegúrate de que nadie esté mirando tu pantalla por encima del hombro antes de romper el sello dorado.</p>
+              <p>Asegúrate de que nadie esté mirando tu pantalla por encima del hombro antes de mostrar el nombre de tu amigo secreto.</p>
               <div class="modal-actions">
-                <button type="button" class="primary-btn" id="btn-confirm-open">¡Nadie mira! Romper el sello</button>
-                <button type="button" class="ghost-action" id="btn-cancel-open">Esperar un segundo</button>
+                <button type="button" class="primary-btn" id="btn-confirm-open">${confirmBtnLabel}</button>
+                <button type="button" class="ghost-action" id="btn-cancel-open">${secondaryCancelLabel}</button>
               </div>
             </div>
           </div>
         `
         : "";
 
-      const revealContent = state.envelopeOpened
+      const festiveModalHtml = state.showRevealModal
         ? `
-          <div class="reveal-sheet">
-            ${budgetStatusHtml}
-            <hr class="divider" />
-            <h3>Ideas que le encantarían</h3>
-            ${receiverListSection}
+          <div class="modal-backdrop" id="reveal-modal-backdrop">
+            <div class="modal-card festive-reveal" role="dialog" aria-modal="true" aria-labelledby="reveal-modal-title">
+              ${GIFT_SVG}
+              <h2 id="reveal-modal-title">¡Ya tienes misión navideña!</h2>
+              <div class="reveal-hero-box">
+                <span class="subtext">Esta Navidad te toca sorprender a:</span>
+                <span class="reveal-hero-name">${escapeHtml(info.receiver_name)}</span>
+              </div>
+              <p class="subtext">${votesComplete ? `Presupuesto oficial: <strong>${budgetLabel(info.winning_budget)}</strong>` : `Presupuesto liderando: <strong>${budgetLabel(info.winning_budget)}</strong>`}</p>
+              <div class="modal-actions">
+                <button type="button" class="primary-btn" id="btn-close-reveal-modal">Ver sus ideas y pistas</button>
+                <button type="button" class="forest-btn" id="btn-modal-download-card">Guardar tarjeta en mi galería</button>
+              </div>
+            </div>
           </div>
         `
         : "";
 
-      appEl.innerHTML = `
-        <section class="stage-card">
-          ${HOLLY_SVG}
-          <h2>Sobre secreto de ${escapeHtml(info.giver_name)}</h2>
-          <p>${state.envelopeOpened ? "Tu papelito ya salió del sobre. Guarda el secreto hasta Navidad." : "Tienes un sobre sellado esperando por ti. Tócalo cuando quieras descubrir qué hay adentro."}</p>
-          ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
-
-          <div class="envelope-scene ${state.envelopeOpened ? "is-open" : ""}">
-            <div class="envelope-body" id="envelope-trigger">
-              <div class="envelope-flap"></div>
-              <div class="paper-slip">
-                <span class="paper-kicker">Esta Navidad te tocó sorprender a:</span>
-                <span class="paper-recipient">${state.envelopeOpened ? escapeHtml(info.receiver_name) : ""}</span>
-              </div>
-              ${ENVELOPE_POCKET_SVG}
-              <div class="wax-seal">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 2L14.6 8.2L21.3 8.8L16.2 13.2L17.8 19.8L12 16.3L6.2 19.8L7.8 13.2L2.7 8.8L9.4 8.2L12 2Z" fill="#102A24"/>
-                </svg>
-              </div>
+      const missionDetailsHtml = `
+        <div class="reveal-sheet">
+          <div class="match-banner">
+            <div>
+              <span class="subtext">Esta Navidad te toca sorprender a:</span>
+              <span class="match-name-large">${escapeHtml(info.receiver_name)}</span>
             </div>
-            <p class="envelope-caption">
-              ${state.envelopeOpened ? "Sobre abierto con tu amigo secreto asignado" : "Toca el sello dorado para abrir tu sobre"}
-            </p>
+            <button type="button" class="forest-btn" id="btn-download-card">Guardar tarjeta en mi galería</button>
           </div>
-
-          ${revealContent}
-
-          <div class="step-footer">
-            <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mis pistas</button>
-            <button type="button" class="primary-btn" id="btn-finish-envelope">Cerrar y volver al inicio</button>
+          ${state.cardDownloadNotice ? `<p class="subtext" style="color: var(--forest); font-weight: 600; margin-bottom: 1rem;">${escapeHtml(state.cardDownloadNotice)}</p>` : ""}
+          ${budgetStatusHtml}
+          <hr class="divider" />
+          <h3>Ideas que le encantarían</h3>
+          ${receiverListSection}
+          <hr class="divider" />
+          <div class="private-notes-header">
+            <h3>Mis apuntes secretos de compra</h3>
+            <span class="saved-pill" id="notes-status-pill">Guardado solo en este teléfono</span>
           </div>
-        </section>
-        ${privacyModalHtml}
+          <p class="subtext" style="margin-top: 0.3rem;">Anota aquí ideas tuyas, tiendas o avances de tu compra. Nadie más puede leer esto.</p>
+          <textarea
+            class="textarea-input"
+            id="private-notes-field"
+            placeholder="Ej: Vi el libro en la librería del centro, falta comprar bolsa de regalo..."
+          >${escapeHtml(privateNotes)}</textarea>
+        </div>
       `;
 
-      document.getElementById("envelope-trigger").addEventListener("click", () => {
-        if (!state.envelopeOpened) {
+      // Vista 1: Primera vez abriendo el sobre (ceremonia completa con papelito)
+      if (!state.alreadyRevealed) {
+        appEl.innerHTML = `
+          <section class="stage-card">
+            ${HOLLY_SVG}
+            <h2>Sobre secreto de ${escapeHtml(info.giver_name)}</h2>
+            <p>${state.envelopeOpened ? "Tu papelito ya salió del sobre. Guarda el secreto hasta Navidad." : "Tienes un sobre sellado esperando por ti. Tócalo cuando quieras descubrir qué hay adentro."}</p>
+            ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
+
+            <div class="envelope-scene ${state.envelopeOpened ? "is-open" : ""}">
+              <div class="envelope-body" id="envelope-trigger">
+                <div class="envelope-flap"></div>
+                <div class="paper-slip">
+                  <span class="paper-kicker">Esta Navidad te tocó sorprender a:</span>
+                  <span class="paper-recipient">${state.envelopeOpened ? escapeHtml(info.receiver_name) : ""}</span>
+                </div>
+                ${ENVELOPE_POCKET_SVG}
+                <div class="wax-seal">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 2L14.6 8.2L21.3 8.8L16.2 13.2L17.8 19.8L12 16.3L6.2 19.8L7.8 13.2L2.7 8.8L9.4 8.2L12 2Z" fill="#102A24"/>
+                  </svg>
+                </div>
+              </div>
+              <p class="envelope-caption">
+                ${state.envelopeOpened ? "Sobre abierto con tu amigo secreto asignado" : "Toca el sello dorado para abrir tu sobre"}
+              </p>
+            </div>
+
+            ${state.envelopeOpened ? missionDetailsHtml : ""}
+
+            <div class="step-footer">
+              <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mis pistas</button>
+              <button type="button" class="primary-btn" id="btn-finish-envelope">Cerrar y volver al inicio</button>
+            </div>
+          </section>
+          ${privacyModalHtml}
+          ${festiveModalHtml}
+        `;
+      } else {
+        // Vista 2: Visitas posteriores ("Recordatorio de tu Amigo Secreto" protegido por modal previo y botón ocultar)
+        const protectedBodyHtml = state.privacyConfirmedForSession
+          ? `
+            <div class="mission-header-bar">
+              <div>
+                <h2>Recordatorio de tu Amigo Secreto</h2>
+                <p class="subtext">Ficha privada de ${escapeHtml(info.giver_name)} — revisa sus pistas y marca lo que ya tengas listo.</p>
+              </div>
+              <button type="button" class="ghost-action" id="btn-hide-screen">Ocultar pantalla</button>
+            </div>
+            ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
+            ${missionDetailsHtml}
+            <div class="step-footer">
+              <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+                <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mis pistas</button>
+                <button type="button" class="ghost-action" id="btn-replay-envelope">Volver a ver animación del sobre</button>
+              </div>
+              <button type="button" class="primary-btn" id="btn-finish-envelope">Cerrar y volver al inicio</button>
+            </div>
+          `
+          : `
+            <h2>Recordatorio de tu Amigo Secreto</h2>
+            <div class="privacy-shield-box">
+              <p style="margin: 0 auto 1rem;"><strong>Pantalla protegida contra curiosos</strong></p>
+              <p class="subtext" style="margin: 0 auto 1.25rem;">Confirma que estás a solas para mostrar quién es tu amigo secreto y sus ideas de regalo.</p>
+              <button type="button" class="primary-btn" id="btn-unshield-screen">Mostrar mi amigo secreto</button>
+            </div>
+            <div class="step-footer">
+              <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mis pistas</button>
+              <button type="button" class="ghost-action" id="btn-finish-envelope">Volver al inicio</button>
+            </div>
+          `;
+
+        appEl.innerHTML = `
+          <section class="stage-card">
+            ${HOLLY_SVG}
+            ${protectedBodyHtml}
+          </section>
+          ${privacyModalHtml}
+        `;
+      }
+
+      const envTrigger = document.getElementById("envelope-trigger");
+      if (envTrigger) {
+        envTrigger.addEventListener("click", () => {
+          if (!state.envelopeOpened) {
+            state.showPrivacyAlert = true;
+            render();
+          }
+        });
+      }
+
+      const unshieldBtn = document.getElementById("btn-unshield-screen");
+      if (unshieldBtn) {
+        unshieldBtn.addEventListener("click", () => {
           state.showPrivacyAlert = true;
           render();
-        }
-      });
+        });
+      }
+
+      const hideBtn = document.getElementById("btn-hide-screen");
+      if (hideBtn) {
+        hideBtn.addEventListener("click", () => {
+          state.privacyConfirmedForSession = false;
+          state.showPrivacyAlert = false;
+          render();
+        });
+      }
+
+      const replayBtn = document.getElementById("btn-replay-envelope");
+      if (replayBtn) {
+        replayBtn.addEventListener("click", () => {
+          state.alreadyRevealed = false;
+          state.envelopeOpened = false;
+          state.showPrivacyAlert = false;
+          state.showRevealModal = false;
+          render();
+        });
+      }
 
       if (state.showPrivacyAlert) {
         document.getElementById("btn-confirm-open").addEventListener("click", () => {
           state.showPrivacyAlert = false;
-          render();
-          requestAnimationFrame(() => {
+          if (state.alreadyRevealed) {
+            state.privacyConfirmedForSession = true;
+            render();
+          } else {
+            render();
             requestAnimationFrame(() => {
-              state.envelopeOpened = true;
-              launchConfetti();
-              render();
+              requestAnimationFrame(() => {
+                state.envelopeOpened = true;
+                localStorage.setItem(`asf_revealed_${giverId}`, "1");
+                launchConfetti();
+                render();
+                setTimeout(() => {
+                  if (state.view === "envelope" && state.envelopeOpened) {
+                    state.showRevealModal = true;
+                    render();
+                  }
+                }, 850);
+              });
             });
-          });
+          }
         });
 
         document.getElementById("btn-cancel-open").addEventListener("click", () => {
           state.showPrivacyAlert = false;
+          if (state.alreadyRevealed && !state.privacyConfirmedForSession) {
+            resetEnvelopeState();
+            loadLobby();
+          } else {
+            render();
+          }
+        });
+      }
+
+      if (state.showRevealModal) {
+        document.getElementById("btn-close-reveal-modal").addEventListener("click", () => {
+          state.showRevealModal = false;
           render();
+        });
+
+        document.getElementById("btn-modal-download-card").addEventListener("click", () => {
+          downloadReminderCard();
+        });
+      }
+
+      const downloadBtn = document.getElementById("btn-download-card");
+      if (downloadBtn) {
+        downloadBtn.addEventListener("click", downloadReminderCard);
+      }
+
+      const notesField = document.getElementById("private-notes-field");
+      if (notesField) {
+        notesField.addEventListener("input", (e) => {
+          localStorage.setItem(notesStorageKey, e.target.value);
+          const pill = document.getElementById("notes-status-pill");
+          if (pill) {
+            pill.textContent = "Guardado ✓";
+            clearTimeout(window._notesTimer);
+            window._notesTimer = setTimeout(() => {
+              if (pill) pill.textContent = "Guardado solo en este teléfono";
+            }, 1400);
+          }
         });
       }
 
@@ -1777,17 +2321,14 @@
         cb.addEventListener("change", (e) => {
           const idx = e.target.dataset.checkIdx;
           checkedMap[idx] = e.target.checked;
-          localStorage.setItem(storageKey, JSON.stringify(checkedMap));
+          localStorage.setItem(checkedStorageKey, JSON.stringify(checkedMap));
           render();
         });
       });
 
       document.getElementById("btn-edit-my-card").addEventListener("click", handleEditMyCard);
       document.getElementById("btn-finish-envelope").addEventListener("click", () => {
-        state.pin = "";
-        state.envelopeData = null;
-        state.envelopeOpened = false;
-        state.showPrivacyAlert = false;
+        resetEnvelopeState();
         loadLobby();
       });
     }
@@ -1825,9 +2366,7 @@
 
     btnHome.addEventListener("click", () => {
       if (isConfigured) {
-        state.pin = "";
-        state.envelopeData = null;
-        state.showPrivacyAlert = false;
+        resetEnvelopeState();
         loadLobby();
       }
     });
