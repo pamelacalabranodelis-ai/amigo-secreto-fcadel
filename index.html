@@ -1649,7 +1649,7 @@
       appEl.innerHTML = `
         <section class="stage-card">
           ${HOLLY_SVG}
-          <h2>Tu secreto navideño, ${escapeHtml(p.name)}</h2>
+          <h2>Tu sobre navideño secreto, ${escapeHtml(p.name)}</h2>
           <p>Escribe la clave de 4 números que creaste para recordar quién es tu amigo secreto o actualizar tus deseos navideños.</p>
           ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
           <form id="pin-form">
@@ -1665,7 +1665,7 @@
             />
             <div class="step-footer">
               <button type="button" class="ghost-action" id="btn-back-lobby">Volver al inicio</button>
-              <button type="submit" class="primary-btn">Ver mi secreto navideño</button>
+              <button type="submit" class="primary-btn">Ver mi sobre secreto</button>
             </div>
           </form>
         </section>
@@ -1946,7 +1946,7 @@
             </svg>
           </div>
           <h2>Sacando tu papelito del gorro navideño...</h2>
-          <p style="margin: 0 auto;">Preparando tu secreto navideño...</p>
+          <p style="margin: 0 auto;">Preparando tu sobre secreto...</p>
         </section>
       `;
     }
@@ -2115,7 +2115,7 @@
             <div class="secret-header-bar">
               <div>
                 <h2>Recordatorio de tu Amigo Secreto</h2>
-                <p class="subtext">Secreto navideño de ${escapeHtml(info.giver_name)} — revisa sus deseos y anota tus ideas de compra.</p>
+                <p class="subtext">Sobre secreto de ${escapeHtml(info.giver_name)} — revisa los deseos de regalo de tu Amigo Secreto y anota tus ideas de compra.</p>
               </div>
               <button type="button" class="ghost-action" id="btn-hide-screen">Ocultar pantalla</button>
             </div>
