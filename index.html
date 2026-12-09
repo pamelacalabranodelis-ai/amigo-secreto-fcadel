@@ -650,71 +650,211 @@
       100% { transform: scale(1) rotate(360deg); }
     }
 
-    /* Sobre 3D con sello dorado */
-    .envelope-wrap {
-      margin: 1.75rem auto;
-      max-width: 460px;
-      perspective: 1000px;
-    }
-
-    .envelope-box {
+    /* Escenario del sobre interactivo y papelito emergente */
+    .envelope-scene {
       position: relative;
-      background: linear-gradient(155deg, #1A4E42 0%, #10332B 100%);
-      color: #FFFFFF;
+      margin: 1.5rem auto 1.25rem;
+      max-width: 440px;
+      padding-top: 24px;
+      transition: padding-top 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-scene.is-open {
+      padding-top: 124px;
+    }
+
+    .envelope-body {
+      position: relative;
+      height: 205px;
       border-radius: 18px;
-      padding: 2.85rem 1.75rem 2.35rem;
-      text-align: center;
+      background: #0D2D25;
+      box-shadow: 0 18px 36px rgba(16, 42, 36, 0.18);
       cursor: pointer;
-      overflow: hidden;
-      box-shadow: 0 14px 28px rgba(16, 42, 36, 0.16);
-      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+      perspective: 1100px;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .envelope-box:hover {
-      transform: translateY(-3px);
+    .envelope-scene:not(.is-open) .envelope-body:hover {
+      transform: translateY(-4px);
     }
 
+    .envelope-scene.is-open .envelope-body {
+      cursor: default;
+    }
+
+    /* Solapa superior del sobre */
     .envelope-flap {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 98px;
-      background: #226354;
+      height: 118px;
+      background: linear-gradient(180deg, #246757 0%, #194B3F 100%);
       clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
       transform-origin: top center;
-      transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 5;
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), z-index 0s linear 240ms;
     }
 
-    .envelope-box.opened .envelope-flap {
+    .envelope-scene.is-open .envelope-flap {
       transform: rotateX(180deg);
+      z-index: 1;
     }
 
+    /* Papelito navideño que emerge desde el interior */
+    .paper-slip {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      top: 28px;
+      min-height: 158px;
+      background: #FFFDF8;
+      border: 2px solid #E5DEC9;
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem 2.5rem;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(16, 42, 36, 0.14);
+      z-index: 3;
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      transition:
+        transform 640ms cubic-bezier(0.22, 1, 0.36, 1) 240ms,
+        opacity 320ms ease 240ms;
+    }
+
+    .paper-slip::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px dashed rgba(198, 46, 40, 0.32);
+      border-radius: 9px;
+      pointer-events: none;
+    }
+
+    .envelope-scene.is-open .paper-slip {
+      opacity: 1;
+      transform: translateY(-122px) rotate(-1.2deg) scale(1);
+    }
+
+    .paper-kicker {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .paper-recipient {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.5rem, 4.2vw, 2.05rem);
+      color: var(--accent);
+      line-height: 1.12;
+      display: block;
+    }
+
+    /* Frente del bolsillo del sobre (SVG) que tapa la base del papelito */
+    .envelope-pocket-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Sello dorado de lacre */
     .wax-seal {
-      position: relative;
-      z-index: 2;
-      width: 72px;
-      height: 72px;
-      margin: 1rem auto 1.25rem;
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      width: 74px;
+      height: 74px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #E8C36B, var(--gold));
+      background: radial-gradient(circle at 30% 30%, #EDD07A, var(--gold));
       border: 3px solid var(--gold-dark);
       color: var(--ink);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
     }
 
-    .envelope-box.opened .wax-seal {
-      transform: scale(0.7);
+    .envelope-scene.is-open .wax-seal {
       opacity: 0;
+      transform: translate(-50%, -50%) scale(1.25) rotate(18deg);
+      pointer-events: none;
     }
 
-    .envelope-box p {
-      color: #E3EFEA;
-      margin: 0 auto;
+    .envelope-caption {
+      text-align: center;
+      margin-top: 0.95rem;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Alerta sorpresiva de privacidad */
+    .privacy-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 42, 36, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      animation: fadeOverlay 180ms ease;
+    }
+
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .privacy-modal {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      max-width: 440px;
+      width: 100%;
+      padding: 2rem 1.75rem;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(16, 42, 36, 0.24);
+      animation: popAlert 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popAlert {
+      from {
+        opacity: 0;
+        transform: scale(0.92) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .privacy-modal h2 {
+      padding-right: 0;
+      margin-top: 0.85rem;
+    }
+
+    .privacy-modal p {
+      margin: 0 auto 1.5rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
     }
 
     .reveal-sheet {
@@ -723,16 +863,7 @@
       border-radius: 18px;
       padding: 1.75rem;
       margin-top: 1.25rem;
-      animation: stageEnter 320ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .recipient-hero {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: clamp(2rem, 5vw, 2.9rem);
-      color: var(--accent);
-      line-height: 1.08;
-      margin: 0.35rem 0 1rem;
+      animation: stageEnter 360ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .check-row {
@@ -843,7 +974,7 @@
     // =========================================================================
     // PEGA AQUÍ LAS DOS CLAVES DE TU PROYECTO EN SUPABASE (Settings > API)
     // =========================================================================
-     const SUPABASE_URL = "https://dhsgxasriqeusehmuyav.supabase.co";
+    const SUPABASE_URL = "https://dhsgxasriqeusehmuyav.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_Q4lksbsjqpfBZlT3ibIk7Q_c0mPHPaW";
 
     const BUDGET_OPTIONS = [
@@ -851,6 +982,12 @@
       { code: "10000-25000", key: "B", label: "$10.000 a $25.000", desc: "El punto justo para un regalo memorable" },
       { code: "10000-40000", key: "C", label: "$10.000 a $40.000", desc: "Modo Viejo Pascuero generoso" }
     ];
+
+    const OBVIOUS_PINS = new Set([
+      "0000", "1111", "2222", "3333", "4444",
+      "5555", "6666", "7777", "8888", "9999",
+      "1234", "4321", "2026", "2512"
+    ]);
 
     const HOLLY_SVG = `
       <svg class="holly-corner" viewBox="0 0 120 120" fill="none" aria-hidden="true">
@@ -870,6 +1007,15 @@
         <rect x="14" y="48" width="52" height="7" fill="#C62E28"/>
         <path d="M40 24 C30 10, 18 14, 24 24 Z" fill="#C89B3C"/>
         <path d="M40 24 C50 10, 62 14, 56 24 Z" fill="#C89B3C"/>
+      </svg>
+    `;
+
+    const ENVELOPE_POCKET_SVG = `
+      <svg class="envelope-pocket-svg" viewBox="0 0 440 205" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,12 210,114 0,205" fill="#164439" />
+        <polygon points="440,12 230,114 440,205" fill="#133D33" />
+        <polygon points="0,205 220,96 440,205" fill="#1A4E42" />
+        <polyline points="0,205 220,96 440,205" fill="none" stroke="#C89B3C" stroke-width="2" opacity="0.55" />
       </svg>
     `;
 
@@ -903,6 +1049,7 @@
       avoidNotes: "",
       envelopeData: null,
       envelopeOpened: false,
+      showPrivacyAlert: false,
       saving: false,
       error: ""
     };
@@ -952,6 +1099,7 @@
       state.error = "";
       state.envelopeData = null;
       state.envelopeOpened = false;
+      state.showPrivacyAlert = false;
 
       if (person.is_ready) {
         state.view = "verify_pin";
@@ -972,7 +1120,7 @@
       state.view = "drum_roll";
       render();
 
-      const minSpin = new Promise((resolve) => setTimeout(resolve, 1400));
+      const minSpin = new Promise((resolve) => setTimeout(resolve, 1300));
       const rpcCall = db.rpc("open_my_envelope", {
         p_id: state.selectedPerson.id,
         p_pin: state.pin
@@ -989,6 +1137,7 @@
 
       state.envelopeData = result.data;
       state.envelopeOpened = false;
+      state.showPrivacyAlert = false;
       state.view = "envelope";
       setProgress(100);
       render();
@@ -1163,7 +1312,7 @@
         <section class="stage-card">
           ${HOLLY_SVG}
           <h2>Tu bóveda navideña, ${escapeHtml(p.name)}</h2>
-          <p>Escribe la clave de 4 números que creaste al dejar tus pistas para abrir tu sobre secreto o actualizar tu lista de deseos.</p>
+          <p>Escribe la clave de 4 números que creaste al dejar tus pistas para ir a tu sobre secreto o actualizar tu lista de deseos.</p>
           ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
           <form id="pin-form">
             <input
@@ -1179,7 +1328,7 @@
             />
             <div class="step-footer">
               <button type="button" class="ghost-action" id="btn-back-lobby">Volver al inicio</button>
-              <button type="submit" class="primary-btn">Abrir mi sobre</button>
+              <button type="submit" class="primary-btn">Entrar a mi sobre</button>
             </div>
           </form>
         </section>
@@ -1205,7 +1354,7 @@
           <section class="stage-card">
             ${HOLLY_SVG}
             <h2>Crea tu clave secreta, ${escapeHtml(p.name)}</h2>
-            <p>Inventa una combinación personal de 4 números que solo tú recuerdes. Será tu llave privada para abrir tu sobre y editar tus pistas cuando quieras.</p>
+            <p>Inventa una combinación personal de 4 números que solo tú recuerdes (evita secuencias muy obvias). Será tu llave privada para abrir tu sobre y editar tus pistas.</p>
             ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
             <form id="step1-form">
               <input
@@ -1239,6 +1388,11 @@
           e.preventDefault();
           if (!/^[0-9]{4}$/.test(state.pin)) {
             state.error = "Escribe 4 números personales para tu clave antes de avanzar.";
+            render();
+            return;
+          }
+          if (OBVIOUS_PINS.has(state.pin)) {
+            state.error = "Esa combinación es muy fácil de adivinar. Elige otros 4 números personales.";
             render();
             return;
           }
@@ -1430,11 +1584,11 @@
           ${HOLLY_SVG}
           ${GIFT_SVG}
           <h2>¡Listo, ${escapeHtml(p.name)}! Tus pistas quedaron bajo llave</h2>
-          <p>El duende sorteador ya hizo su magia en secreto. Toca el botón de abajo cuando estés a solas para descubrir a quién te toca sorprender esta Navidad.</p>
+          <p>El duende sorteador ya hizo su magia en secreto. Toca el botón de abajo para pasar a tu sobre privado.</p>
           ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
           <div class="step-footer">
             <button type="button" class="ghost-action" id="btn-saved-lobby">Volver al inicio</button>
-            <button type="button" class="primary-btn" id="btn-reveal-now">Descubrir mi amigo secreto</button>
+            <button type="button" class="primary-btn" id="btn-reveal-now">Ir a mi sobre secreto</button>
           </div>
         </section>
       `;
@@ -1525,11 +1679,30 @@
         `;
       }
 
+      const privacyModalHtml = state.showPrivacyAlert
+        ? `
+          <div class="privacy-modal-backdrop" id="privacy-backdrop">
+            <div class="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+              <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <circle cx="32" cy="32" r="30" fill="#FDF2F2" stroke="#C62E28" stroke-width="2"/>
+                <path d="M14 32C18.5 23.5 24.8 20 32 20C39.2 20 45.5 23.5 50 32C45.5 40.5 39.2 44 32 44C24.8 44 18.5 40.5 14 32Z" stroke="#102A24" stroke-width="2.5" fill="#FFFFFF"/>
+                <circle cx="32" cy="32" r="6" fill="#C62E28"/>
+                <line x1="18" y1="46" x2="46" y2="18" stroke="#C62E28" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <h2 id="privacy-title">¡Alto ahí, agente navideño!</h2>
+              <p>Asegúrate de que nadie esté mirando tu pantalla por encima del hombro antes de romper el sello dorado.</p>
+              <div class="modal-actions">
+                <button type="button" class="primary-btn" id="btn-confirm-open">¡Nadie mira! Romper el sello</button>
+                <button type="button" class="ghost-action" id="btn-cancel-open">Esperar un segundo</button>
+              </div>
+            </div>
+          </div>
+        `
+        : "";
+
       const revealContent = state.envelopeOpened
         ? `
           <div class="reveal-sheet">
-            <span class="subtext">Esta Navidad te toca sorprender a:</span>
-            <div class="recipient-hero">${escapeHtml(info.receiver_name)}</div>
             ${budgetStatusHtml}
             <hr class="divider" />
             <h3>Ideas que le encantarían</h3>
@@ -1542,19 +1715,26 @@
         <section class="stage-card">
           ${HOLLY_SVG}
           <h2>Sobre secreto de ${escapeHtml(info.giver_name)}</h2>
-          <p>Ojo con los curiosos: asegúrate de que nadie esté mirando tu pantalla antes de romper el sello dorado.</p>
+          <p>${state.envelopeOpened ? "Tu papelito ya salió del sobre. Guarda el secreto hasta Navidad." : "Tienes un sobre sellado esperando por ti. Tócalo cuando quieras descubrir qué hay adentro."}</p>
           ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
 
-          <div class="envelope-wrap">
-            <div class="envelope-box ${state.envelopeOpened ? "opened" : ""}" id="envelope-trigger">
+          <div class="envelope-scene ${state.envelopeOpened ? "is-open" : ""}">
+            <div class="envelope-body" id="envelope-trigger">
               <div class="envelope-flap"></div>
+              <div class="paper-slip">
+                <span class="paper-kicker">Esta Navidad te tocó sorprender a:</span>
+                <span class="paper-recipient">${state.envelopeOpened ? escapeHtml(info.receiver_name) : ""}</span>
+              </div>
+              ${ENVELOPE_POCKET_SVG}
               <div class="wax-seal">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M12 2L14.6 8.2L21.3 8.8L16.2 13.2L17.8 19.8L12 16.3L6.2 19.8L7.8 13.2L2.7 8.8L9.4 8.2L12 2Z" fill="#102A24"/>
                 </svg>
               </div>
-              <p><strong>${state.envelopeOpened ? "Sobre abierto" : "Toca el sello dorado para romperlo y ver"}</strong></p>
             </div>
+            <p class="envelope-caption">
+              ${state.envelopeOpened ? "Sobre abierto con tu amigo secreto asignado" : "Toca el sello dorado para abrir tu sobre"}
+            </p>
           </div>
 
           ${revealContent}
@@ -1564,15 +1744,34 @@
             <button type="button" class="primary-btn" id="btn-finish-envelope">Cerrar y volver al inicio</button>
           </div>
         </section>
+        ${privacyModalHtml}
       `;
 
       document.getElementById("envelope-trigger").addEventListener("click", () => {
         if (!state.envelopeOpened) {
-          state.envelopeOpened = true;
-          launchConfetti();
+          state.showPrivacyAlert = true;
           render();
         }
       });
+
+      if (state.showPrivacyAlert) {
+        document.getElementById("btn-confirm-open").addEventListener("click", () => {
+          state.showPrivacyAlert = false;
+          render();
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              state.envelopeOpened = true;
+              launchConfetti();
+              render();
+            });
+          });
+        });
+
+        document.getElementById("btn-cancel-open").addEventListener("click", () => {
+          state.showPrivacyAlert = false;
+          render();
+        });
+      }
 
       appEl.querySelectorAll("[data-check-idx]").forEach((cb) => {
         cb.addEventListener("change", (e) => {
@@ -1588,6 +1787,7 @@
         state.pin = "";
         state.envelopeData = null;
         state.envelopeOpened = false;
+        state.showPrivacyAlert = false;
         loadLobby();
       });
     }
@@ -1627,6 +1827,7 @@
       if (isConfigured) {
         state.pin = "";
         state.envelopeData = null;
+        state.showPrivacyAlert = false;
         loadLobby();
       }
     });
