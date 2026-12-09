@@ -837,7 +837,7 @@
       color: var(--ink);
     }
 
-    /* Modales (Privacidad y Revelación Festiva) */
+    /* Modal de privacidad antes de abrir el sobre */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -869,11 +869,6 @@
       position: relative;
     }
 
-    .modal-card.festive-reveal {
-      background: linear-gradient(180deg, #FFFDF8 0%, #FFFFFF 100%);
-      border: 2px solid var(--gold);
-    }
-
     @keyframes popAlert {
       from {
         opacity: 0;
@@ -894,24 +889,6 @@
       margin: 0 auto 1.35rem;
     }
 
-    .reveal-hero-box {
-      background: #FFFDF8;
-      border: 1.5px dashed rgba(198, 46, 40, 0.38);
-      border-radius: 16px;
-      padding: 1.25rem 1rem;
-      margin: 1rem 0 1.25rem;
-    }
-
-    .reveal-hero-name {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: clamp(1.85rem, 5vw, 2.45rem);
-      color: var(--accent);
-      line-height: 1.1;
-      display: block;
-      margin-top: 0.3rem;
-    }
-
     .modal-actions {
       display: flex;
       flex-direction: column;
@@ -928,14 +905,14 @@
       margin-top: 1rem;
     }
 
-    /* Tarjeta de dashboard de misión navideña */
-    .mission-header-bar {
+    /* Cabecera y tarjeta de detalles del amigo secreto */
+    .secret-header-bar {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 0.35rem;
+      gap: 0.85rem;
+      margin-bottom: 0.5rem;
     }
 
     .reveal-sheet {
@@ -943,7 +920,7 @@
       border: 1.5px solid var(--border);
       border-radius: 18px;
       padding: 1.65rem;
-      margin-top: 1.15rem;
+      margin-top: 1.35rem;
       animation: stageEnter 320ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -1096,7 +1073,7 @@
     // =========================================================================
     // PEGA AQUÍ LAS DOS CLAVES DE TU PROYECTO EN SUPABASE (Settings > API)
     // =========================================================================
-    const SUPABASE_URL = "https://dhsgxasriqeusehmuyav.supabase.co";
+  const SUPABASE_URL = "https://dhsgxasriqeusehmuyav.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_Q4lksbsjqpfBZlT3ibIk7Q_c0mPHPaW";
 
     const BUDGET_OPTIONS = [
@@ -1172,9 +1149,9 @@
       envelopeData: null,
       envelopeOpened: false,
       alreadyRevealed: false,
+      replayingEnvelope: false,
       privacyConfirmedForSession: false,
       showPrivacyAlert: false,
-      showRevealModal: false,
       receiverJustCompleted: false,
       cardDownloadNotice: "",
       saving: false,
@@ -1218,9 +1195,9 @@
       state.envelopeData = null;
       state.envelopeOpened = false;
       state.alreadyRevealed = false;
+      state.replayingEnvelope = false;
       state.privacyConfirmedForSession = false;
       state.showPrivacyAlert = false;
-      state.showRevealModal = false;
       state.receiverJustCompleted = false;
       state.cardDownloadNotice = "";
     }
@@ -1298,11 +1275,11 @@
 
       state.envelopeData = data;
       state.alreadyRevealed = wasRevealed;
+      state.replayingEnvelope = false;
       state.envelopeOpened = wasRevealed;
+      // En visitas posteriores entra directo con la pantalla protegida contra curiosos (sin modal encima)
       state.privacyConfirmedForSession = false;
-      // Si ya lo había abierto antes, pedimos confirmación de privacidad antes de mostrar el resumen
-      state.showPrivacyAlert = wasRevealed;
-      state.showRevealModal = false;
+      state.showPrivacyAlert = false;
       state.view = "envelope";
       setProgress(100);
       render();
@@ -1500,15 +1477,28 @@
 
       ctx.fillStyle = "#102A24";
       ctx.font = "700 28px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("Ideas que le encantarían:", leftMargin, cursorY);
+      ctx.fillText("Sus deseos navideños:", leftMargin, cursorY);
       cursorY += 42;
 
       const wishlist = Array.isArray(info.receiver_wishlist) ? info.receiver_wishlist : [];
-      if (!info.receiver_ready || wishlist.length === 0) {
+      if (!info.receiver_ready) {
         ctx.fillStyle = "#49625C";
         ctx.font = "500 24px 'Plus Jakarta Sans', sans-serif";
-        ctx.fillText("• Aún preparando su lista de deseos.", leftMargin, cursorY);
-        cursorY += 44;
+        const pendingLines = wrapCanvasLines(ctx, `${info.receiver_name} todavía está pensando qué pedir.`, contentWidth);
+        for (const l of pendingLines) {
+          ctx.fillText(l, leftMargin, cursorY);
+          cursorY += 34;
+        }
+        cursorY += 10;
+      } else if (wishlist.length === 0) {
+        ctx.fillStyle = "#49625C";
+        ctx.font = "500 24px 'Plus Jakarta Sans', sans-serif";
+        const emptyLines = wrapCanvasLines(ctx, `${info.receiver_name} aún no agrega deseos navideños en su lista.`, contentWidth);
+        for (const l of emptyLines) {
+          ctx.fillText(l, leftMargin, cursorY);
+          cursorY += 34;
+        }
+        cursorY += 10;
       } else {
         const visibleItems = wishlist.slice(0, 6);
         for (const item of visibleItems) {
@@ -1526,7 +1516,7 @@
         if (wishlist.length > 6) {
           ctx.fillStyle = "#49625C";
           ctx.font = "600 22px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText(`+ ${wishlist.length - 6} ideas más en la página web`, leftMargin, cursorY);
+          ctx.fillText(`+ ${wishlist.length - 6} deseos más en la página web`, leftMargin, cursorY);
           cursorY += 36;
         }
       }
@@ -1576,7 +1566,7 @@
         <section class="stage-card">
           ${HOLLY_SVG}
           <h1>Falta conectar Supabase</h1>
-          <p>Pega tu Project URL y tu anon public key en las líneas 19 y 20 de este archivo index.html para encender el Amigo Secreto Familiar.</p>
+          <p>Pega tu Project URL y tu anon public key en las líneas 548 y 549 de este archivo index.html para encender el Amigo Secreto Familiar.</p>
           <div class="code-snippet">1. Ejecuta el script SQL en el SQL Editor de Supabase.
 2. Copia Project URL y anon public key desde Project Settings &gt; API.
 3. Pégalos arriba en index.html y guarda los cambios en GitHub.</div>
@@ -1594,11 +1584,11 @@
       const listHtml = participants
         .map((p) => {
           const wasRevealedLocal = localStorage.getItem(`asf_revealed_${p.id}`) === "1";
-          const statusDesc = p.is_ready ? "Pistas guardadas" : "Aún sin pistas";
+          const statusDesc = p.is_ready ? "Deseos guardados" : "Aún sin deseos";
           const actionLabel = !p.is_ready
-            ? "Dejar mis pistas"
+            ? "Dejar mis deseos"
             : wasRevealedLocal
-              ? "Revisar mi misión"
+              ? "Recordar"
               : "Entrar a mi sobre";
 
           return `
@@ -1654,11 +1644,11 @@
         <section class="stage-card">
           ${HOLLY_SVG}
           <h1>Amigo Secreto Calabrano-Delis 2026</h1>
-          <p>Elige tu nombre, crea tu clave secreta de 4 números y deja tus pistas navideñas. Nadie sabrá quién le tocó a quién, ¡ni siquiera quien armó esta página!</p>
+          <p>Elige tu nombre, crea tu clave secreta de 4 números y deja tus deseos navideños. Nadie sabrá quién le tocó a quién, ¡ni siquiera quien armó esta página!</p>
           ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
           <div class="roster-list">${listHtml}</div>
           <p class="subtext" style="margin-top: 1rem;">
-            Llevamos <strong>${readyCount} de ${totalCount}</strong> listos. Toca <strong>«Actualizar avances»</strong> arriba si quieres comprobar si alguien más ya subió sus pistas.
+            Llevamos <strong>${readyCount} de ${totalCount}</strong> listos. Toca <strong>«Actualizar avances»</strong> arriba si quieres comprobar si alguien más ya subió sus deseos.
           </p>
           <hr class="divider" />
           ${budgetSectionHtml}
@@ -1678,8 +1668,8 @@
       appEl.innerHTML = `
         <section class="stage-card">
           ${HOLLY_SVG}
-          <h2>Tu bóveda navideña, ${escapeHtml(p.name)}</h2>
-          <p>Escribe la clave de 4 números que creaste para recordar quién es tu amigo secreto o actualizar tu lista de deseos.</p>
+          <h2>Tu secreto navideño, ${escapeHtml(p.name)}</h2>
+          <p>Escribe la clave de 4 números que creaste para recordar quién es tu amigo secreto o actualizar tus deseos navideños.</p>
           ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
           <form id="pin-form">
             <input
@@ -1694,7 +1684,7 @@
             />
             <div class="step-footer">
               <button type="button" class="ghost-action" id="btn-back-lobby">Volver al inicio</button>
-              <button type="submit" class="primary-btn">Entrar a mi ficha</button>
+              <button type="submit" class="primary-btn">Ver mi secreto navideño</button>
             </div>
           </form>
         </section>
@@ -1824,7 +1814,7 @@
         setProgress(75);
         const itemsHtml =
           state.wishlist.length === 0
-            ? `<p class="subtext" style="margin: 1.25rem 0 1.75rem;">Aún no agregas ideas. Escribe al menos una pista para darle una mano a tu amigo secreto.</p>`
+            ? `<p class="subtext" style="margin: 1.25rem 0 1.75rem;">Aún no agregas deseos. Escribe al menos una idea para darle una mano a tu amigo secreto.</p>`
             : `<ul class="wish-items">
                 ${state.wishlist
                   .map(
@@ -1845,7 +1835,7 @@
           <section class="stage-card">
             ${HOLLY_SVG}
             <h2>¿Qué te gustaría encontrar bajo el árbol?</h2>
-            <p>Anota ideas para orientar a tu amigo secreto (tallas, colores, libros, tiendas o enlaces). Podrás volver a editar esta lista cuando quieras.</p>
+            <p>Anota deseos navideños para orientar a tu amigo secreto (tallas, colores, libros, tiendas o enlaces). Podrás volver a editar esta lista cuando quieras.</p>
             ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
             <form class="wish-form" id="add-wish-form">
               <input type="text" class="text-input" id="wish-title" placeholder="Ej: Libro, taza térmica, calcetines..." />
@@ -1894,7 +1884,7 @@
 
         document.getElementById("btn-next-3").addEventListener("click", () => {
           if (state.wishlist.length === 0) {
-            state.error = "Agrega al menos una idea a tu lista antes de continuar.";
+            state.error = "Agrega al menos un deseo navideño a tu lista antes de continuar.";
             render();
             return;
           }
@@ -1921,7 +1911,7 @@
             <div class="step-footer">
               <button type="button" class="ghost-action" id="btn-prev-4">Atrás</button>
               <button type="button" class="primary-btn" id="btn-save-card" ${state.saving ? "disabled" : ""}>
-                ${state.saving ? "Guardando pistas..." : "Guardar mis pistas"}
+                ${state.saving ? "Guardando deseos..." : "Guardar mis deseos"}
               </button>
             </div>
           </section>
@@ -1948,7 +1938,7 @@
         <section class="stage-card">
           ${HOLLY_SVG}
           ${GIFT_SVG}
-          <h2>¡Listo, ${escapeHtml(p.name)}! Tus pistas quedaron bajo llave</h2>
+          <h2>¡Listo, ${escapeHtml(p.name)}! Tus deseos navideños quedaron guardados</h2>
           <p>El duende sorteador ya hizo su magia en secreto. Toca el botón de abajo para pasar a tu sobre privado.</p>
           ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
           <div class="step-footer">
@@ -1975,7 +1965,7 @@
             </svg>
           </div>
           <h2>Sacando tu papelito del gorro navideño...</h2>
-          <p style="margin: 0 auto;">Preparando tu bóveda privada.</p>
+          <p style="margin: 0 auto;">Preparando tu secreto navideño...</p>
         </section>
       `;
     }
@@ -2010,17 +2000,17 @@
       if (!info.receiver_ready) {
         receiverListSection = `
           <div class="info-box">
-            <p><strong>${escapeHtml(info.receiver_name)}</strong> todavía está pensando qué pedir. Vuelve a entrar con tu clave más tarde para ver sus pistas apenas las suba.</p>
+            <p><strong>${escapeHtml(info.receiver_name)}</strong> todavía está pensando qué pedir. Vuelve a entrar más tarde con tu clave para ver sus deseos navideños apenas los suba.</p>
           </div>
         `;
       } else {
         const newBadgeHtml = state.receiverJustCompleted
-          ? `<div class="new-badge">✨ ¡Ya subió sus pistas!</div>`
+          ? `<div class="new-badge">✨ ¡Ya subió sus deseos navideños!</div>`
           : "";
 
         const itemsHtml =
           wishlist.length === 0
-            ? `<p class="subtext" style="margin-top: 0.5rem;">Aún no dejó ideas anotadas en su lista.</p>`
+            ? `<p class="subtext" style="margin-top: 0.5rem;"><strong>${escapeHtml(info.receiver_name)}</strong> aún no agrega deseos navideños en su lista.</p>`
             : `
               <p class="subtext" style="margin-top: 0.35rem;">Marca las ideas que ya revisaste o compraste (se guarda solo en tu teléfono):</p>
               <div style="margin-top: 0.75rem;">
@@ -2054,14 +2044,6 @@
         `;
       }
 
-      const confirmBtnLabel = state.alreadyRevealed
-        ? "¡Nadie mira! Mostrar mi amigo secreto"
-        : "¡Nadie mira! Romper el sello";
-
-      const secondaryCancelLabel = state.alreadyRevealed
-        ? "Volver al inicio"
-        : "Esperar un segundo";
-
       const privacyModalHtml = state.showPrivacyAlert
         ? `
           <div class="modal-backdrop" id="privacy-backdrop">
@@ -2072,38 +2054,18 @@
                 <circle cx="32" cy="32" r="6" fill="#C62E28"/>
                 <line x1="18" y1="46" x2="46" y2="18" stroke="#C62E28" stroke-width="3" stroke-linecap="round"/>
               </svg>
-              <h2 id="privacy-title">¡Alto ahí, agente navideño!</h2>
-              <p>Asegúrate de que nadie esté mirando tu pantalla por encima del hombro antes de mostrar el nombre de tu amigo secreto.</p>
+              <h2 id="privacy-title">¡Alto ahí, Viejito Pascuero!</h2>
+              <p>Asegúrate de que nadie esté mirando tu pantalla por encima del hombro antes de abrir tu sobre secreto.</p>
               <div class="modal-actions">
-                <button type="button" class="primary-btn" id="btn-confirm-open">${confirmBtnLabel}</button>
-                <button type="button" class="ghost-action" id="btn-cancel-open">${secondaryCancelLabel}</button>
+                <button type="button" class="primary-btn" id="btn-confirm-open">¡Nadie mira! Romper el sello</button>
+                <button type="button" class="ghost-action" id="btn-cancel-open">Esperar un segundo</button>
               </div>
             </div>
           </div>
         `
         : "";
 
-      const festiveModalHtml = state.showRevealModal
-        ? `
-          <div class="modal-backdrop" id="reveal-modal-backdrop">
-            <div class="modal-card festive-reveal" role="dialog" aria-modal="true" aria-labelledby="reveal-modal-title">
-              ${GIFT_SVG}
-              <h2 id="reveal-modal-title">¡Ya tienes misión navideña!</h2>
-              <div class="reveal-hero-box">
-                <span class="subtext">Esta Navidad te toca sorprender a:</span>
-                <span class="reveal-hero-name">${escapeHtml(info.receiver_name)}</span>
-              </div>
-              <p class="subtext">${votesComplete ? `Presupuesto oficial: <strong>${budgetLabel(info.winning_budget)}</strong>` : `Presupuesto liderando: <strong>${budgetLabel(info.winning_budget)}</strong>`}</p>
-              <div class="modal-actions">
-                <button type="button" class="primary-btn" id="btn-close-reveal-modal">Ver sus deseos de regalo</button>
-                <button type="button" class="forest-btn" id="btn-modal-download-card">Guardar tarjeta en mi galería</button>
-              </div>
-            </div>
-          </div>
-        `
-        : "";
-
-      const missionDetailsHtml = `
+      const secretDetailsHtml = `
         <div class="reveal-sheet">
           <div class="match-banner">
             <div>
@@ -2115,7 +2077,7 @@
           ${state.cardDownloadNotice ? `<p class="subtext" style="color: var(--forest); font-weight: 600; margin-bottom: 1rem;">${escapeHtml(state.cardDownloadNotice)}</p>` : ""}
           ${budgetStatusHtml}
           <hr class="divider" />
-          <h3>Ideas que le encantarían</h3>
+          <h3>Sus deseos navideños</h3>
           ${receiverListSection}
           <hr class="divider" />
           <div class="private-notes-header">
@@ -2131,13 +2093,19 @@
         </div>
       `;
 
-      // Vista 1: Primera vez abriendo el sobre (ceremonia completa con papelito)
-      if (!state.alreadyRevealed) {
+      // Vista 1: Apertura del sobre (primera vez o al repetir la animación del sobre)
+      if (!state.alreadyRevealed || state.replayingEnvelope) {
+        const showHideBtn = state.envelopeOpened || state.replayingEnvelope;
         appEl.innerHTML = `
           <section class="stage-card">
             ${HOLLY_SVG}
-            <h2>Sobre secreto de ${escapeHtml(info.giver_name)}</h2>
-            <p>${state.envelopeOpened ? "Tu papelito ya salió del sobre. Guarda el secreto hasta Navidad." : "Tienes un sobre sellado esperando por ti. Tócalo cuando quieras descubrir qué hay adentro."}</p>
+            <div class="secret-header-bar">
+              <div>
+                <h2>Sobre secreto de ${escapeHtml(info.giver_name)}</h2>
+                <p>${state.envelopeOpened ? "Tu papelito ya salió del sobre. Guarda el secreto hasta Navidad." : "Tienes un sobre sellado esperando por ti. Tócalo cuando quieras descubrir qué hay adentro."}</p>
+              </div>
+              ${showHideBtn ? `<button type="button" class="ghost-action" id="btn-hide-screen">Ocultar pantalla</button>` : ""}
+            </div>
             ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
 
             <div class="envelope-scene ${state.envelopeOpened ? "is-open" : ""}">
@@ -2159,7 +2127,7 @@
               </p>
             </div>
 
-            ${state.envelopeOpened ? missionDetailsHtml : ""}
+            ${state.envelopeOpened ? secretDetailsHtml : ""}
 
             <div class="step-footer">
               <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mis deseos</button>
@@ -2167,21 +2135,20 @@
             </div>
           </section>
           ${privacyModalHtml}
-          ${festiveModalHtml}
         `;
       } else {
-        // Vista 2: Visitas posteriores ("Recordatorio de tu Amigo Secreto" protegido por modal previo y botón ocultar)
+        // Vista 2: Visitas posteriores ("Recordatorio de tu Amigo Secreto" protegido sin doble modal)
         const protectedBodyHtml = state.privacyConfirmedForSession
           ? `
-            <div class="mission-header-bar">
+            <div class="secret-header-bar">
               <div>
                 <h2>Recordatorio de tu Amigo Secreto</h2>
-                <p class="subtext">Ficha privada de ${escapeHtml(info.giver_name)} — revisa sus deseos y marca lo que ya tengas listo.</p>
+                <p class="subtext">Secreto navideño de ${escapeHtml(info.giver_name)} — revisa sus deseos y marca lo que ya tengas listo.</p>
               </div>
               <button type="button" class="ghost-action" id="btn-hide-screen">Ocultar pantalla</button>
             </div>
             ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
-            ${missionDetailsHtml}
+            ${secretDetailsHtml}
             <div class="step-footer">
               <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
                 <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mis deseos</button>
@@ -2193,8 +2160,8 @@
           : `
             <h2>Recordatorio de tu Amigo Secreto</h2>
             <div class="privacy-shield-box">
-              <p style="margin: 0 auto 1rem;"><strong>Pantalla protegida contra curiosos</strong></p>
-              <p class="subtext" style="margin: 0 auto 1.25rem;">Confirma que estás a solas para mostrar quién es tu amigo secreto y sus ideas de regalo.</p>
+              <p style="margin: 0 auto 0.65rem;"><strong>Pantalla protegida contra curiosos</strong></p>
+              <p class="subtext" style="margin: 0 auto 1.25rem;">Confirma que estás a solas para mostrar quién es tu amigo secreto y sus deseos navideños.</p>
               <button type="button" class="primary-btn" id="btn-unshield-screen">Mostrar mi amigo secreto</button>
             </div>
             <div class="step-footer">
@@ -2208,14 +2175,18 @@
             ${HOLLY_SVG}
             ${protectedBodyHtml}
           </section>
-          ${privacyModalHtml}
         `;
       }
 
       const envTrigger = document.getElementById("envelope-trigger");
       if (envTrigger) {
         envTrigger.addEventListener("click", () => {
-          if (!state.envelopeOpened) {
+          if (state.envelopeOpened) return;
+          if (state.replayingEnvelope) {
+            state.envelopeOpened = true;
+            launchConfetti();
+            render();
+          } else {
             state.showPrivacyAlert = true;
             render();
           }
@@ -2225,7 +2196,7 @@
       const unshieldBtn = document.getElementById("btn-unshield-screen");
       if (unshieldBtn) {
         unshieldBtn.addEventListener("click", () => {
-          state.showPrivacyAlert = true;
+          state.privacyConfirmedForSession = true;
           render();
         });
       }
@@ -2233,6 +2204,8 @@
       const hideBtn = document.getElementById("btn-hide-screen");
       if (hideBtn) {
         hideBtn.addEventListener("click", () => {
+          state.alreadyRevealed = true;
+          state.replayingEnvelope = false;
           state.privacyConfirmedForSession = false;
           state.showPrivacyAlert = false;
           render();
@@ -2242,10 +2215,9 @@
       const replayBtn = document.getElementById("btn-replay-envelope");
       if (replayBtn) {
         replayBtn.addEventListener("click", () => {
-          state.alreadyRevealed = false;
+          state.replayingEnvelope = true;
           state.envelopeOpened = false;
           state.showPrivacyAlert = false;
-          state.showRevealModal = false;
           render();
         });
       }
@@ -2253,47 +2225,20 @@
       if (state.showPrivacyAlert) {
         document.getElementById("btn-confirm-open").addEventListener("click", () => {
           state.showPrivacyAlert = false;
-          if (state.alreadyRevealed) {
-            state.privacyConfirmedForSession = true;
-            render();
-          } else {
-            render();
+          render();
+          requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                state.envelopeOpened = true;
-                localStorage.setItem(`asf_revealed_${giverId}`, "1");
-                launchConfetti();
-                render();
-                setTimeout(() => {
-                  if (state.view === "envelope" && state.envelopeOpened) {
-                    state.showRevealModal = true;
-                    render();
-                  }
-                }, 850);
-              });
+              state.envelopeOpened = true;
+              localStorage.setItem(`asf_revealed_${giverId}`, "1");
+              launchConfetti();
+              render();
             });
-          }
+          });
         });
 
         document.getElementById("btn-cancel-open").addEventListener("click", () => {
           state.showPrivacyAlert = false;
-          if (state.alreadyRevealed && !state.privacyConfirmedForSession) {
-            resetEnvelopeState();
-            loadLobby();
-          } else {
-            render();
-          }
-        });
-      }
-
-      if (state.showRevealModal) {
-        document.getElementById("btn-close-reveal-modal").addEventListener("click", () => {
-          state.showRevealModal = false;
           render();
-        });
-
-        document.getElementById("btn-modal-download-card").addEventListener("click", () => {
-          downloadReminderCard();
         });
       }
 
