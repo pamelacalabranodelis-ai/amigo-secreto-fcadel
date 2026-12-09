@@ -1653,7 +1653,7 @@
       appEl.innerHTML = `
         <section class="stage-card">
           ${HOLLY_SVG}
-          <h1>Amigo Secreto Familiar 2026</h1>
+          <h1>Amigo Secreto Calabrano-Delis 2026</h1>
           <p>Elige tu nombre, crea tu clave secreta de 4 números y deja tus pistas navideñas. Nadie sabrá quién le tocó a quién, ¡ni siquiera quien armó esta página!</p>
           ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
           <div class="roster-list">${listHtml}</div>
@@ -1679,7 +1679,7 @@
         <section class="stage-card">
           ${HOLLY_SVG}
           <h2>Tu bóveda navideña, ${escapeHtml(p.name)}</h2>
-          <p>Escribe la clave de 4 números que creaste al dejar tus pistas para recordar quién es tu amigo secreto o actualizar tu lista de deseos.</p>
+          <p>Escribe la clave de 4 números que creaste para recordar quién es tu amigo secreto o actualizar tu lista de deseos.</p>
           ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
           <form id="pin-form">
             <input
@@ -1720,7 +1720,7 @@
           <section class="stage-card">
             ${HOLLY_SVG}
             <h2>Crea tu clave secreta, ${escapeHtml(p.name)}</h2>
-            <p>Inventa una combinación personal de 4 números que solo tú recuerdes (evita secuencias muy obvias). Será tu llave privada para abrir tu sobre y editar tus pistas.</p>
+            <p>Inventa una combinación personal de 4 números que solo tú recuerdes (evita secuencias muy obvias). Será tu llave privada para abrir tu sobre y editar tus deseos navideños.</p>
             ${state.error ? `<div class="error-banner">${escapeHtml(state.error)}</div>` : ""}
             <form id="step1-form">
               <input
@@ -2095,7 +2095,7 @@
               </div>
               <p class="subtext">${votesComplete ? `Presupuesto oficial: <strong>${budgetLabel(info.winning_budget)}</strong>` : `Presupuesto liderando: <strong>${budgetLabel(info.winning_budget)}</strong>`}</p>
               <div class="modal-actions">
-                <button type="button" class="primary-btn" id="btn-close-reveal-modal">Ver sus ideas y pistas</button>
+                <button type="button" class="primary-btn" id="btn-close-reveal-modal">Ver sus deseos de regalo</button>
                 <button type="button" class="forest-btn" id="btn-modal-download-card">Guardar tarjeta en mi galería</button>
               </div>
             </div>
@@ -2162,7 +2162,7 @@
             ${state.envelopeOpened ? missionDetailsHtml : ""}
 
             <div class="step-footer">
-              <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mis pistas</button>
+              <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mis deseos</button>
               <button type="button" class="primary-btn" id="btn-finish-envelope">Cerrar y volver al inicio</button>
             </div>
           </section>
@@ -2176,7 +2176,7 @@
             <div class="mission-header-bar">
               <div>
                 <h2>Recordatorio de tu Amigo Secreto</h2>
-                <p class="subtext">Ficha privada de ${escapeHtml(info.giver_name)} — revisa sus pistas y marca lo que ya tengas listo.</p>
+                <p class="subtext">Ficha privada de ${escapeHtml(info.giver_name)} — revisa sus deseos y marca lo que ya tengas listo.</p>
               </div>
               <button type="button" class="ghost-action" id="btn-hide-screen">Ocultar pantalla</button>
             </div>
@@ -2184,7 +2184,7 @@
             ${missionDetailsHtml}
             <div class="step-footer">
               <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
-                <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mis pistas</button>
+                <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mis deseos</button>
                 <button type="button" class="ghost-action" id="btn-replay-envelope">Volver a ver animación del sobre</button>
               </div>
               <button type="button" class="primary-btn" id="btn-finish-envelope">Cerrar y volver al inicio</button>
@@ -2198,7 +2198,7 @@
               <button type="button" class="primary-btn" id="btn-unshield-screen">Mostrar mi amigo secreto</button>
             </div>
             <div class="step-footer">
-              <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mis pistas</button>
+              <button type="button" class="ghost-action" id="btn-edit-my-card">Editar mis deseos</button>
               <button type="button" class="ghost-action" id="btn-finish-envelope">Volver al inicio</button>
             </div>
           `;
